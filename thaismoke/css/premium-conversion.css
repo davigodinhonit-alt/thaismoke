@@ -1,0 +1,85 @@
+/**
+ * ThaiSmoke — Conversion & Polish
+ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sc-visible {
+  animation: card-reveal 0.6s var(--ease-out) forwards;
+}
+
+@keyframes card-reveal {
+  from { opacity: 0; transform: scale(0.96) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ticker-wrap {
+  overflow: hidden;
+  padding: 12px 0;
+  background: rgba(184,150,62,0.03);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.ticker-track {
+  display: flex;
+  white-space: nowrap;
+  animation: ticker-scroll 40s linear infinite;
+}
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ticker-item {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: var(--gold);
+  padding: 0 40px;
+  text-transform: uppercase;
+}
+
+/* Glassmorphism for Drawers */
+#detailDrawer {
+  background: rgba(10, 10, 8, 0.85);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border-left: 1px solid var(--line);
+  box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+}
+
+/* Smooth Buttons */
+.hero-cta, .nav-cta, .d-cta {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-cta::before, .nav-cta::before, .d-cta::before {
+  content: '';
+  position: absolute;
+  top: var(--my, 50%);
+  left: var(--mx, 50%);
+  width: 0;
+  height: 0;
+  background: rgba(255,255,255,0.25);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.4s ease, height 0.4s ease;
+  pointer-events: none;
+}
+
+.hero-cta:hover::before, .nav-cta:hover::before, .d-cta:hover::before {
+  width: 300px;
+  height: 300px;
+}

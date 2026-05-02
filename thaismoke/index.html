@@ -1,0 +1,3658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ThaiSmoke Guide — Thailand's independent cannabis dispensary directory. Verified shops, strain database, city guides.">
+  <title>ThaiSmoke Guide — Thailand Cannabis Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+  <style>
+
+/* ═══════════════════════════════════════════
+   THAI SMOKE — THE GREEN GUIDE
+   Design System & Styles
+   ═══════════════════════════════════════════ */
+
+/* â”€â”€â”€ VARIABLES â”€â”€â”€ */
+:root {
+  --ink:    #0A0A08;
+  --paper:  #F2EDE4;
+  --gold:   #B8963E;
+  --gold2:  #D4AF5A;
+  --sage:   #4A6741;
+  --fog:    #C8BFB0;
+  --dim:    #8a8480;
+  --line:   rgba(184,150,62,0.18);
+
+  /* Elevation system */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.45);
+  --shadow-lg: 0 24px 60px rgba(0,0,0,0.55);
+
+  /* Spacing scale */
+  --sp-1:4px; --sp-2:8px; --sp-3:16px; --sp-4:24px;
+  --sp-5:32px; --sp-6:48px; --sp-7:64px; --sp-8:96px;
+  /* Thailand flag */
+  --thai-red:   #A51931;
+  --thai-blue:  #2D2A4A;
+  --thai-white: #F4F5F8;
+}
+
+/* â”€â”€â”€ RESET â”€â”€â”€ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:16px; scroll-behavior:smooth; }
+/* Max-width container for ultra-wide screens */
+.site-inner { max-width:1440px; margin:0 auto; width:100%; padding:0 clamp(20px,4vw,64px); }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  overflow-x: hidden;
+}
+::selection { background: var(--gold); color: var(--ink); }
+
+
+
+/* â”€â”€â”€ GRAIN OVERLAY â”€â”€â”€ */
+#grain {
+  position: fixed; inset:0; z-index:9000; pointer-events:none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  animation: grain-shift 0.5s steps(2) infinite;
+}
+@keyframes grain-shift {
+  0%   { transform: translate(0,0); }
+  25%  { transform: translate(-2%,-1%); }
+  50%  { transform: translate(1%,2%); }
+  75%  { transform: translate(-1%,1%); }
+  100% { transform: translate(2%,-2%); }
+}
+
+/* â”€â”€â”€ LOADING SCREEN â”€â”€â”€ */
+#loader {
+  position: fixed; inset:0; z-index:8000;
+  background: #060605;
+  display: flex; flex-direction:column; align-items:center; justify-content:center;
+  transition: opacity 1.2s ease, visibility 1.2s ease;
+  overflow: hidden;
+}
+#loader.out { opacity:0; visibility:hidden; pointer-events:none; }
+#smokeCanvas {
+  position: absolute; inset:0; width:100%; height:100%;
+}
+.loader-brand {
+  position: relative; z-index: 2;
+  display: flex; flex-direction:column; align-items:center;
+  pointer-events: none;
+}
+.loader-thai {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px,9vw,120px);
+  font-weight: 900; letter-spacing: 6px;
+  color: var(--thai-red);
+  text-shadow: 0 0 60px rgba(165,25,49,0.5), 0 0 120px rgba(165,25,49,0.2);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(.16,1,.3,1);
+  text-transform: uppercase;
+}
+.loader-smoke-word {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px,9vw,120px);
+  font-weight: 900; letter-spacing: 6px;
+  color: var(--gold); font-style: italic;
+  text-shadow: 0 0 60px rgba(184,150,62,0.4);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.9s ease 0.25s, transform 0.9s cubic-bezier(.16,1,.3,1) 0.25s;
+}
+.loader-brand.show .loader-thai,
+.loader-brand.show .loader-smoke-word { opacity: 1; transform: translateY(0); }
+.loader-tagline {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 5px; text-transform: uppercase; color: var(--fog);
+  margin-top: 20px; opacity: 0;
+  transition: opacity 0.8s ease 0.7s;
+}
+.loader-brand.show .loader-tagline { opacity: 1; }
+/* Thai flag stripe — 5 bands: red/white/blue/white/red */
+.loader-flag {
+  display: flex; width: 0; height: 5px; border-radius: 2.5px;
+  overflow: hidden; margin-top: 18px;
+  transition: width 1.1s cubic-bezier(.16,1,.3,1) 0.6s;
+}
+.loader-brand.show .loader-flag { width: 200px; }
+.loader-flag span {
+  flex: 1;
+}
+.loader-flag span:nth-child(1) { background: var(--thai-red); }
+.loader-flag span:nth-child(2) { background: var(--thai-white); flex: 0.7; }
+.loader-flag span:nth-child(3) { background: var(--thai-blue); flex: 1.5; }
+.loader-flag span:nth-child(4) { background: var(--thai-white); flex: 0.7; }
+.loader-flag span:nth-child(5) { background: var(--thai-red); }
+.loader-bar {
+  width: 0; height: 1px; background: rgba(184,150,62,0.3); margin-top: 12px;
+  transition: width 1s cubic-bezier(.16,1,.3,1) 0.5s;
+}
+.loader-brand.show .loader-bar { width: 200px; }
+
+/* â”€â”€â”€ NAVIGATION â”€â”€â”€ */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:500;
+  padding: 28px min(60px, 4vw);
+  display: flex; align-items:center; justify-content:space-between;
+  transition: background 0.35s ease;
+}
+nav.scrolled {
+  background: rgba(10,10,8,0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(184,150,62,0.12);
+  box-shadow: 0 1px 24px rgba(0,0,0,0.5);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900; font-size: 17px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--paper);
+  display: flex; flex-direction: column; gap: 4px;
+  line-height: 1;
+}
+.nav-logo-text { display: flex; align-items: baseline; gap: 0; }
+.nav-logo-thai { color: var(--thai-red); }
+.nav-logo em { font-style: italic; color: var(--gold2); }
+/* Thai flag 5-stripe accent under logo */
+.nav-logo-flag {
+  display: flex; height: 3px; border-radius: 1.5px; overflow: hidden; width: 100%;
+}
+.nav-logo-flag span { flex: 1; }
+.nav-logo-flag span:nth-child(1) { background: var(--thai-red); }
+.nav-logo-flag span:nth-child(2) { background: var(--thai-white); opacity: 0.6; flex: 0.6; }
+.nav-logo-flag span:nth-child(3) { background: var(--thai-blue); flex: 1.4; }
+.nav-logo-flag span:nth-child(4) { background: var(--thai-white); opacity: 0.6; flex: 0.6; }
+.nav-logo-flag span:nth-child(5) { background: var(--thai-red); }
+.nav-menu { display:flex; gap:36px; list-style:none; }
+.nav-menu a {
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-weight: 400;
+  color: var(--fog); text-decoration: none; transition: color 0.25s;
+  position: relative; padding-bottom: 3px;
+}
+.nav-menu a::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:1px;
+  background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform 0.3s;
+}
+.nav-menu a:hover { color: var(--paper); }
+.nav-menu a:hover::after,
+.nav-menu a.active::after { transform: scaleX(1); transform-origin: left; }
+.nav-menu a.active { color: var(--paper); }
+.nav-cta {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase; font-weight: 500;
+  color: var(--ink); background: var(--gold2); border: none; padding: 10px 22px;
+  cursor: pointer; transition: background 0.25s, transform 0.2s;
+  border-radius: 6px;
+}
+.nav-cta:hover { background: #E8C96A; transform: translateY(-1px); }
+
+/* ─── SPA ROUTER ─── */
+.pane { display:none; }
+.pane.on {
+  display:block;
+  animation: pane-enter 0.45s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes pane-enter {
+  from { opacity:0; transform: translateY(18px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   HERO — HOME
+   ═══════════════════════════════════════════ */
+#home { background: var(--ink); }
+.hero {
+  min-height: 100vh; position:relative; overflow:hidden;
+  display: flex; flex-direction:column; justify-content:flex-end;
+  padding: 0 0 80px;
+}
+.hero-lines {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden;
+}
+.hero-lines svg { position:absolute; inset:0; width:100%; height:100%; }
+.hero-bg-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotate(-12deg);
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(140px, 22vw, 320px);
+  font-weight: 900;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(184,150,62,0.07);
+  letter-spacing: -8px;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+  user-select: none;
+  animation: hero-bg-drift 20s ease-in-out infinite alternate;
+}
+@keyframes hero-bg-drift {
+  from { transform: translate(-50%,-50%) rotate(-12deg) scale(1); }
+  to   { transform: translate(-52%,-48%) rotate(-11deg) scale(1.02); }
+}
+.hero-rule {
+  position:absolute; left: 60px; top:0; bottom:0;
+  width:1px; background: linear-gradient(to bottom, transparent, var(--line) 30%, var(--line) 70%, transparent);
+}
+.hero-issue {
+  position:absolute; top:80px; right:60px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--dim);
+  writing-mode: vertical-rl;
+}
+.hero-content {
+  position:relative; z-index:2;
+  padding: 0 60px;
+}
+.hero-kicker {
+  display: flex; align-items:center; gap: 16px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+.hero-kicker-line {
+  width: 48px; height: 1px; background: var(--gold);
+  animation: expand-line 1.2s 1.2s ease both;
+}
+.hero-kicker span {
+  animation: text-rise 0.8s 1.3s ease both;
+  opacity:0; animation-fill-mode: forwards;
+}
+@keyframes expand-line { from { width:0; } to { width:48px; } }
+@keyframes text-rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.hero-h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(60px, 9.5vw, 140px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -3px;
+  overflow: hidden;
+}
+.hero-h1-line { display: block; overflow: hidden; }
+.hero-h1-line span {
+  display: block;
+  animation: line-up 1s cubic-bezier(.16,1,.3,1) both;
+  opacity: 0; animation-fill-mode: forwards;
+}
+.hero-h1-line:nth-child(1) span { animation-delay: 1.4s; }
+.hero-h1-line:nth-child(2) span { animation-delay: 1.55s; color: transparent; -webkit-text-stroke: 2px var(--paper); }
+.hero-h1-line:nth-child(3) span { animation-delay: 1.7s; color: var(--gold); font-style: italic; }
+@keyframes line-up { from { transform:translateY(105%); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+.hero-bottom {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 40px; align-items: flex-end;
+  padding: 48px 60px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 48px;
+  animation: text-rise 0.8s 2s ease both; opacity:0; animation-fill-mode: forwards;
+}
+.hero-stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 52px; font-weight: 700; color: var(--paper); line-height:1;
+  display: flex; align-items: flex-start; gap: 4px;
+}
+.hero-stat-n sup { font-size: 20px; margin-top: 10px; color: var(--gold); }
+.hero-stat-l {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 2.5px; text-transform: uppercase; color: var(--dim);
+  margin-top: 6px;
+}
+.hero-desc {
+  font-size: 15px; line-height: 1.75; color: var(--fog);
+  font-weight: 300; max-width: 340px;
+}
+.hero-cta-wrap { display:flex; justify-content:flex-end; }
+.hero-cta {
+  display: inline-flex; align-items:center; gap: 14px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--ink);
+  background: var(--paper); border: none; padding: 18px 32px;
+  cursor: pointer; transition: background 0.25s, gap 0.25s;
+}
+.hero-cta:hover { background: var(--gold2); gap: 22px; }
+.hero-cta-arrow { font-size: 14px; }
+
+/* Scroll indicator */
+.scroll-ind {
+  position: absolute; bottom: 32px; right: 60px; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  animation: text-rise 0.8s 2.2s ease both; opacity: 0; animation-fill-mode: forwards;
+}
+.scroll-ind-track {
+  width: 1px; height: 60px; background: rgba(200,191,176,0.2);
+  position: relative; overflow: hidden;
+}
+.scroll-ind-thumb {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 30px; background: var(--gold);
+  animation: scroll-thumb 2s ease-in-out infinite;
+}
+@keyframes scroll-thumb {
+  0%   { top: -30px; }
+  50%  { top: 30px; }
+  100% { top: 90px; }
+}
+.scroll-ind-label {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--dim);
+  writing-mode: vertical-rl; margin-top: 8px;
+}
+
+/* ═══════════════════════════════════════════
+   HOME — CITIES STRIP
+   ═══════════════════════════════════════════ */
+.cities-strip {
+  padding: 120px 60px;
+  border-top: 1px solid var(--line);
+}
+.strip-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 64px;
+}
+.strip-label {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 4px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 12px;
+}
+.strip-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 5vw, 64px); font-weight: 700; line-height: 1.05;
+}
+.strip-title em { font-style: italic; color: var(--gold); }
+.strip-link {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--fog);
+  text-decoration: none; border-bottom: 1px solid var(--line);
+  padding-bottom: 4px; transition: color 0.25s, border-color 0.25s;
+}
+.strip-link:hover { color: var(--paper); border-color: var(--gold); }
+
+/* City mosaic */
+.city-mosaic {
+  display: grid;
+  grid-template-columns: 3fr 1.5fr 1.5fr;
+  grid-template-rows: 380px 240px;
+  gap: 6px;
+}
+.mosaic-cell {
+  position: relative; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 28px 30px;
+  border-radius: 14px;
+  transition: transform 0.4s cubic-bezier(.16,1,.3,1), box-shadow 0.4s;
+}
+.mosaic-cell:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(184,150,62,0.2);
+}
+.mosaic-cell.hero-cell { grid-row: 1/3; }
+.mosaic-bg {
+  position: absolute; inset: 0;
+  background-size: cover !important;
+  background-position: center !important;
+  transition: transform 0.7s cubic-bezier(.25,.46,.45,.94);
+  border-radius: 14px;
+}
+.mosaic-cell:hover .mosaic-bg { transform: scale(1.06); }
+
+.c-bkk .mosaic-bg { background: url('https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1200&q=80&fit=crop') center/cover; }
+.c-cnx .mosaic-bg { background: url('https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=900&q=80&fit=crop') center/cover; }
+.c-phu .mosaic-bg { background: url('https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=900&q=80&fit=crop') center/cover; }
+.c-pat .mosaic-bg { background: url('https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=900&q=80&fit=crop') center/cover; }
+.c-koh .mosaic-bg { background: url('https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=900&q=80&fit=crop') center/cover; }
+
+.mosaic-vignette {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(5,10,6,0.96) 0%, rgba(5,10,6,0.25) 50%, rgba(5,10,6,0.05) 100%);
+  border-radius: 14px;
+}
+.mosaic-body { position: relative; z-index: 2; }
+.mosaic-tag {
+  display: inline-block; font-family: 'DM Mono', monospace; font-weight: 400;
+  font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--ink); background: var(--gold2); padding: 5px 12px; margin-bottom: 10px;
+  border-radius: 4px;
+}
+.mosaic-name {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900; font-size: 34px; line-height: 1;
+  color: var(--paper); margin-bottom: 8px;
+}
+.mosaic-cell.hero-cell .mosaic-name { font-size: 58px; }
+.mosaic-count {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--gold); letter-spacing: 1.5px;
+}
+.mosaic-deco {
+  position: absolute; top: 16px; right: 20px; z-index: 2;
+  font-family: 'Playfair Display', serif; font-weight: 900;
+  font-size: 96px; line-height: 1;
+  color: rgba(242,237,228,0.04);
+  pointer-events: none; user-select:none;
+}
+.hero-cell .mosaic-deco { font-size: 200px; top: -20px; right: -10px; }
+
+/* ═══════════════════════════════════════════
+   HOME — MANIFESTO
+   ═══════════════════════════════════════════ */
+.manifesto {
+  padding: 140px 60px;
+  display: grid; grid-template-columns: 1fr 2fr; gap: 80px;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.manifesto-label {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 4px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 16px;
+}
+.manifesto-side-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 140px; font-weight: 900; color: transparent;
+  -webkit-text-stroke: 1px var(--line);
+  line-height: 1; user-select:none;
+}
+.manifesto-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(24px, 3.5vw, 42px); font-weight: 400;
+  font-style: italic; line-height: 1.4;
+  color: var(--paper); margin-bottom: 32px;
+}
+.manifesto-quote strong { color: var(--gold); font-style: normal; font-weight: 700; }
+.manifesto-text {
+  font-size: 15px; line-height: 1.85; color: var(--fog);
+  font-weight: 300; max-width: 600px; margin-bottom: 36px;
+}
+.manifesto-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.pill {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 7px 14px; border: 1px solid var(--line); color: var(--dim);
+  transition: border-color 0.25s, color 0.25s;
+}
+.pill:hover { border-color: var(--gold); color: var(--gold2); }
+
+/* ═══════════════════════════════════════════
+   TICKER
+   ═══════════════════════════════════════════ */
+.ticker {
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 18px 0; overflow: hidden;
+}
+.ticker-track {
+  display: flex; gap: 0;
+  animation: ticker-run 35s linear infinite;
+  white-space: nowrap;
+}
+.ticker-item {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px; font-style: italic; font-weight: 400;
+  color: var(--dim); padding: 0 32px; user-select:none;
+}
+.ticker-dot { color: var(--gold); font-style: normal; }
+@keyframes ticker-run {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════════════════
+   CITIES PAGE
+   ═══════════════════════════════════════════ */
+#cities { background: var(--ink); padding-top: 100px; }
+.page-hero {
+  padding: 80px 60px 60px;
+  border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: flex-end;
+}
+.page-hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 7vw, 96px); font-weight: 900; line-height: 0.92;
+}
+.page-hero-title em { font-style: italic; color: var(--gold); }
+.page-hero-right { padding-bottom: 8px; }
+.page-hero-desc {
+  font-size: 15px; color: var(--fog); line-height: 1.8; font-weight: 300; margin-bottom: 28px;
+}
+.region-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.rf-btn {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 8px 16px; background: transparent;
+  border: 1px solid var(--line); color: var(--dim);
+  cursor: pointer; transition: all 0.2s;
+}
+.rf-btn:hover,
+.rf-btn.on { border-color: var(--gold); color: var(--gold2); background: rgba(184,150,62,0.06); }
+
+.cities-editorial { padding: 60px; display: grid; gap: 3px; }
+.city-row {
+  display: grid; grid-template-columns: 80px 120px 1fr 220px 160px;
+  gap: 0; align-items: stretch;
+  border-bottom: 1px solid var(--line); cursor: pointer;
+  transition: background 0.3s;
+  min-height: 100px;
+}
+.city-row:hover { background: rgba(184,150,62,0.04); }
+.city-row:hover .city-row-num { color: var(--gold2); }
+.city-row:hover .city-row-name { -webkit-text-stroke: 0px; color: var(--paper); }
+
+.city-row-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px; font-weight: 700; color: var(--dim);
+  display: flex; align-items: center; justify-content: flex-start;
+  padding: 24px 0; border-right: 1px solid var(--line);
+  transition: color 0.3s;
+}
+.city-row-thumb {
+  width: 120px; flex-shrink: 0; overflow: hidden;
+  position: relative;
+}
+.city-row-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.6) saturate(0.8);
+  transition: filter 0.4s, transform 0.5s cubic-bezier(.25,.46,.45,.94);
+}
+.city-row:hover .city-row-thumb img {
+  filter: brightness(0.75) saturate(1.1);
+  transform: scale(1.06);
+}
+.city-row-body {
+  padding: 24px 32px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.city-row-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 900; line-height: 1; margin-bottom: 7px;
+  color: transparent; -webkit-text-stroke: 1px var(--fog);
+  transition: all 0.3s;
+}
+.city-row-sub { font-size: 13px; color: var(--dim); font-weight: 300; }
+.city-row-desc {
+  padding: 24px 28px; display: flex; align-items: center;
+  font-size: 13px; color: var(--dim); line-height: 1.6;
+  border-left: 1px solid var(--line); font-weight: 300;
+}
+.city-row-meta {
+  padding: 24px 24px; display: flex; flex-direction: column;
+  align-items: flex-end; justify-content: center;
+  border-left: 1px solid var(--line); gap: 8px;
+}
+.city-row-shops {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 700; color: var(--paper);
+}
+.city-row-region {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--dim);
+}
+
+/* ═══════════════════════════════════════════
+   SHOPS DIRECTORY
+   ═══════════════════════════════════════════ */
+#shops { background: var(--ink); padding-top: 100px; }
+.shops-controls-bar {
+  padding: 32px 60px;
+  display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.s-input {
+  background: transparent; border: none;
+  border-bottom: 1px solid var(--line); padding: 8px 2px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  color: var(--paper); font-weight: 300; width: 260px;
+  transition: border-color 0.25s;
+}
+.s-input::placeholder { color: var(--dim); }
+.s-input:focus { outline: none; border-color: var(--gold); }
+.s-select {
+  background: transparent; border: none; border-bottom: 1px solid var(--line);
+  padding: 8px 2px; font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--dim); cursor: pointer;
+}
+.s-select option { background: #0E0E0C; }
+.s-select:focus { outline: none; }
+.s-count {
+  margin-left: auto; font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim);
+}
+.shops-table { padding: 0 60px 80px; }
+.shops-table-head {
+  display: grid; grid-template-columns: 60px 1fr 160px 150px 130px;
+  padding: 16px 0; border-bottom: 1px solid var(--line);
+}
+.th {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--dim);
+}
+.shop-row {
+  display: grid; grid-template-columns: 60px 1fr 160px 150px 130px;
+  padding: 28px 12px; border-bottom: 1px solid rgba(184,150,62,0.08);
+  align-items: center; cursor: pointer;
+  transition: background 0.35s, transform 0.3s, box-shadow 0.35s;
+  position: relative; overflow: hidden;
+  border-radius: 10px; margin-bottom: 2px;
+}
+.shop-row::after {
+  content: ''; position: absolute; left:0; top:0; bottom:0; width:3px;
+  background: linear-gradient(to bottom, var(--gold), var(--gold2));
+  transform: scaleY(0); transform-origin: bottom; transition: transform 0.3s;
+  border-radius: 3px;
+}
+.shop-row:hover {
+  background: rgba(184,150,62,0.04);
+  transform: translateX(4px);
+  box-shadow: -4px 0 20px rgba(184,150,62,0.06);
+}
+.shop-row:hover::after { transform: scaleY(1); }
+.sr-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: rgba(242,237,228,0.1);
+  padding-left: 12px;
+}
+.sr-main { padding: 0 24px 0 0; }
+.sr-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700; color: var(--paper); margin-bottom: 6px; line-height: 1.1;
+}
+.sr-loc {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 1.5px; color: var(--dim);
+}
+.sr-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.sr-tag {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 10px;
+  border: 1px solid rgba(184,150,62,0.2); color: var(--gold);
+  border-radius: 4px; background: rgba(184,150,62,0.04);
+}
+.sr-type {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--fog);
+}
+.sr-rating {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700; color: var(--gold2); display: flex;
+  align-items: center; gap: 8px; flex-direction: column; align-items: flex-start;
+}
+.sr-rating-sub {
+  font-family: 'DM Mono', monospace; font-size: 9px; color: var(--dim); letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════════════
+   TIPS
+   ═══════════════════════════════════════════ */
+#tips { background: var(--ink); padding-top: 100px; }
+.tips-grid {
+  padding: 60px 60px 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+}
+.tip-cell {
+  padding: 56px 52px;
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  position: relative; overflow: hidden;
+}
+.tip-cell:nth-child(even) { border-right: none; }
+.tip-cell-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 100px; font-weight: 900; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px rgba(184,150,62,0.12);
+  position: absolute; top: 12px; right: 20px;
+  pointer-events: none; user-select:none;
+}
+.tip-cell-icon { font-size: 28px; margin-bottom: 18px; }
+.tip-cell-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; font-weight: 700; line-height: 1.2;
+  color: var(--paper); margin-bottom: 14px;
+}
+.tip-cell-body {
+  font-size: 14px; color: var(--fog); line-height: 1.75; font-weight: 300;
+}
+.tip-cell-body strong { color: var(--gold2); font-weight: 500; }
+.tip-cell-bar {
+  position: absolute; bottom: 0; left: 0;
+  height: 2px; width: 0;
+  background: var(--gold); transition: width 0.6s cubic-bezier(.16,1,.3,1);
+}
+.tip-cell:hover .tip-cell-bar { width: 100%; }
+
+/* Price table */
+.price-section { padding: 0 60px 80px; }
+.price-intro { padding: 80px 0 40px; }
+.pt {
+  width: 100%; border-collapse: collapse;
+  border-top: 1px solid var(--line);
+}
+.pt thead tr { border-bottom: 1px solid var(--line); }
+.pt th {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--dim);
+  padding: 14px 0; text-align: left;
+}
+.pt th:not(:first-child) { padding-left: 20px; }
+.pt td {
+  padding: 18px 0; border-bottom: 1px solid rgba(184,150,62,0.06);
+  font-size: 14px; color: var(--fog); font-weight: 300;
+}
+.pt td:not(:first-child) { padding-left: 20px; }
+.pt tr:hover td { background: rgba(184,150,62,0.03); }
+.pt-name { font-family: 'DM Sans', sans-serif; color: var(--paper); font-weight: 400; }
+.pt-price { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--gold2); }
+.pt-usd { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--dim); }
+
+.legal-strip {
+  margin: 0 60px 60px; padding: 28px 36px;
+  background: rgba(193,68,14,0.06); border-left: 3px solid #8B3010;
+}
+.legal-strip-title {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 3px; text-transform: uppercase; color: #C06040; margin-bottom: 6px;
+}
+.legal-strip-body {
+  font-size: 13px; color: var(--fog); line-height: 1.65; font-weight: 300; opacity: 0.85;
+}
+
+/* ═══════════════════════════════════════════
+   BLOG / JOURNAL
+   ═══════════════════════════════════════════ */
+#blog { background: var(--ink); padding-top: 100px; }
+.blog-featured-wrap {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+  min-height: 500px;
+}
+.blog-feat-visual {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border-right: 1px solid var(--line);
+}
+.blog-feat-visual-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 40% 50%, #1C3D28 0%, #060E09 100%);
+  transition: transform 0.8s cubic-bezier(.25,.46,.45,.94);
+}
+.blog-feat-visual:hover .blog-feat-visual-bg { transform: scale(1.05); }
+.blog-feat-visual-text {
+  position: relative; z-index: 2;
+  font-family: 'Playfair Display', serif; font-size: 120px; font-weight: 900;
+  color: transparent; -webkit-text-stroke: 1px rgba(184,150,62,0.2);
+  user-select: none; font-style: italic;
+}
+.blog-feat-body {
+  padding: 60px; display: flex; flex-direction: column; justify-content: center;
+}
+.blog-feat-cat {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.blog-feat-cat::before { content:''; width:28px; height:1px; background: var(--gold); }
+.blog-feat-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(26px, 3vw, 40px); font-weight: 700; line-height: 1.15;
+  color: var(--paper); margin-bottom: 20px;
+}
+.blog-feat-excerpt {
+  font-size: 15px; color: var(--fog); line-height: 1.8; font-weight: 300; margin-bottom: 36px;
+}
+.blog-feat-meta {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--dim);
+}
+.blog-cards {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 3px;
+  padding: 3px 0 0;
+}
+.bc {
+  padding: 36px 36px 32px; border: 1px solid transparent;
+  border-bottom: 1px solid var(--line); cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+  position: relative;
+}
+.bc::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+}
+.bc:hover { background: rgba(184,150,62,0.03); }
+.bc:hover::before { transform: scaleX(1); }
+.bc-cat {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 14px;
+}
+.bc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px; font-weight: 700; line-height: 1.2;
+  color: var(--paper); margin-bottom: 12px;
+}
+.bc-excerpt {
+  font-size: 13px; color: var(--dim); line-height: 1.65; font-weight: 300; margin-bottom: 20px;
+}
+.bc-meta {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--dim); opacity: 0.6;
+}
+.bc-num {
+  position: absolute; bottom: 20px; right: 24px;
+  font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 900;
+  color: rgba(242,237,228,0.04); user-select: none; line-height: 1;
+}
+
+/* ═══════════════════════════════════════════
+   STRAINS
+   ═══════════════════════════════════════════ */
+#strains { background: var(--ink); padding-top: 100px; }
+.strains-grid {
+  padding: 60px;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 16px;
+}
+.strain-card {
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  position: relative; overflow: hidden; cursor: pointer;
+  transition: border-color 0.35s, transform 0.35s cubic-bezier(.16,1,.3,1);
+  display: flex; flex-direction: column;
+  background: rgba(255,255,255,0.02);
+  will-change: transform;
+}
+.strain-card:hover {
+  border-color: rgba(184,150,62,0.35);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(184,150,62,0.15);
+}
+.strain-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background: linear-gradient(to right, var(--gold), var(--gold2));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.5s cubic-bezier(.16,1,.3,1);
+  border-radius: 0 0 16px 16px;
+}
+.strain-card:hover::after { transform: scaleX(1); }
+
+.sc-img {
+  width:100%; height:280px; position:relative; overflow:hidden; flex-shrink:0;
+  background: radial-gradient(ellipse at 50% 40%, #141410 0%, #0A0A08 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.sc-img img {
+  width:85%; height:85%; object-fit:contain;
+  transition: transform 0.7s cubic-bezier(.25,.46,.45,.94);
+  display:block;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.6));
+}
+.strain-card:hover .sc-img img { transform: scale(1.08); }
+.sc-img-fallback {
+  width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+  position:relative;
+}
+.sc-img-fallback.sativa  { background: radial-gradient(ellipse at 60% 30%, #1a3d18 0%, #061006 100%); }
+.sc-img-fallback.indica  { background: radial-gradient(ellipse at 40% 40%, #1a1040 0%, #060410 100%); }
+.sc-img-fallback.hybrid  { background: radial-gradient(ellipse at 50% 40%, #2a2008 0%, #0a0800 100%); }
+.sc-img-overlay {
+  position:absolute; inset:0;
+  background: linear-gradient(to top, rgba(10,10,8,0.85) 0%, rgba(10,10,8,0.05) 50%, transparent 100%);
+  border-radius: 16px 16px 0 0;
+}
+.sc-img-leaf { position:absolute; opacity:0.12; width:120px; height:120px; }
+.sc-img-num {
+  position:absolute; top:14px; left:18px; z-index:2;
+  font-family:'Playfair Display',serif; font-size:13px; font-weight:700;
+  color:rgba(242,237,228,0.4); letter-spacing:2px;
+}
+
+.sc-body { padding:26px 28px 28px; flex:1; display:flex; flex-direction:column; }
+.sc-type {
+  display: inline-block; font-family:'DM Mono',monospace; font-size:9px;
+  letter-spacing:2px; text-transform:uppercase; padding:5px 12px;
+  margin-bottom:14px; align-self:flex-start; border-radius:6px;
+}
+.sc-type.indica { color:#9BB5D6; border:1px solid rgba(106,174,214,0.25); background:rgba(106,174,214,0.08); }
+.sc-type.sativa { color:#A8C46A; border:1px solid rgba(168,196,106,0.25); background:rgba(168,196,106,0.08); }
+.sc-type.hybrid { color:var(--gold2); border:1px solid var(--line); background:rgba(184,150,62,0.08); }
+.sc-name {
+  font-family:'Playfair Display',serif;
+  font-size:24px; font-weight:900; color:var(--paper); line-height:1.05; margin-bottom:6px;
+}
+.sc-origin {
+  font-family:'DM Mono',monospace; font-size:10px; color:var(--dim);
+  letter-spacing:1.5px; margin-bottom:14px;
+}
+.sc-desc {
+  font-size:13px; color:var(--fog); line-height:1.75; font-weight:300; margin-bottom:20px; flex:1;
+}
+.sc-bars { margin-bottom:18px; display:flex; flex-direction:column; gap:10px; }
+.sc-bar-row { display:flex; align-items:center; gap:10px; }
+.sc-bar-label {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px;
+  text-transform:uppercase; color:var(--dim); width:28px; flex-shrink:0;
+}
+.sc-bar-track { flex:1; height:4px; background:rgba(242,237,228,0.06); border-radius:4px; overflow:hidden; }
+.sc-bar-fill { height:100%; border-radius:4px; transition:width 1s cubic-bezier(.16,1,.3,1) 0.3s; }
+.sc-bar-fill.thc { background: linear-gradient(to right, var(--gold), var(--gold2)); }
+.sc-bar-fill.cbd { background: linear-gradient(to right, var(--sage), #72B86A); }
+.sc-bar-val {
+  font-family:'Playfair Display',serif; font-size:14px; font-weight:700;
+  color:var(--paper); width:36px; text-align:right; flex-shrink:0;
+}
+.sc-effects { display:flex; gap:5px; flex-wrap:wrap; }
+.sc-eff {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1.5px;
+  text-transform:uppercase; padding:4px 9px;
+  border:1px solid var(--line); color:var(--sage);
+  transition: border-color 0.2s, color 0.2s;
+}
+.strain-card:hover .sc-eff { border-color:rgba(184,150,62,0.25); color:var(--fog); }
+
+/* ═══════════════════════════════════════════
+   MAP
+   ═══════════════════════════════════════════ */
+#map-page { display: none; }
+#map-page.on {
+  display: grid; grid-template-columns: 360px 1fr;
+  height: 100vh; padding-top: 80px;
+}
+.map-panel {
+  background: #0D0D0B; border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.map-panel-head { padding: 28px; border-bottom: 1px solid var(--line); }
+.map-panel-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700; color: var(--paper); margin-bottom: 14px;
+}
+.map-s {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid var(--line); padding: 8px 0;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  color: var(--paper); font-weight: 300;
+}
+.map-s::placeholder { color: var(--dim); }
+.map-s:focus { outline: none; border-color: var(--gold); }
+.map-city-row {
+  display: flex; gap: 6px; flex-wrap: wrap; padding: 16px 28px;
+  border-bottom: 1px solid var(--line);
+}
+.mcb {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 5px 10px; background: transparent;
+  border: 1px solid var(--line); color: var(--dim); cursor: pointer; transition: all 0.2s;
+}
+.mcb:hover, .mcb.on { border-color: var(--gold); color: var(--gold2); }
+.map-list { flex: 1; overflow-y: auto; }
+.map-list::-webkit-scrollbar { width: 3px; }
+.map-list::-webkit-scrollbar-thumb { background: var(--line); }
+.map-entry {
+  padding: 18px 28px; border-bottom: 1px solid rgba(184,150,62,0.06);
+  cursor: pointer; transition: background 0.2s;
+}
+.map-entry:hover, .map-entry.sel { background: rgba(184,150,62,0.05); }
+.map-entry-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 700; color: var(--paper); margin-bottom: 4px;
+}
+.map-entry-meta { display: flex; justify-content: space-between; align-items: center; }
+.map-entry-city { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--sage); letter-spacing: 1px; }
+.map-entry-rat { font-family: 'Playfair Display', serif; font-size: 13px; color: var(--gold); }
+.map-view {
+  position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 40% 50%, #0F2018 0%, #060C08 100%);
+}
+.map-svg-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.map-svg-wrap svg { width: 90%; height: 90%; max-width: 550px; max-height: 620px; }
+.m-pin { cursor: pointer; transition: transform 0.2s; transform-origin: center; }
+.m-pin:hover { transform: scale(1.3); }
+.m-pulse { animation: pulse-ring 2s ease-out infinite; transform-origin: center; }
+@keyframes pulse-ring { 0% { r:7; opacity:0.6; } 100% { r:22; opacity:0; } }
+
+.m-popup {
+  position: absolute; background: #0D0D0B; border: 1px solid var(--line);
+  padding: 18px 22px; min-width: 200px; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s; z-index: 10;
+}
+.m-popup.show { opacity: 1; }
+.m-popup-name { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--paper); margin-bottom:3px; }
+.m-popup-city { font-family:'DM Mono',monospace; font-size:10px; color:var(--sage); margin-bottom:8px; letter-spacing:1px; }
+.m-popup-rat  { font-family:'Playfair Display',serif; font-size:13px; color:var(--gold); margin-bottom:8px; }
+.m-popup-tags { display:flex; gap:5px; flex-wrap:wrap; }
+.m-popup-tag  { font-size:9px; padding:3px 7px; border:1px solid var(--line); color:var(--gold); font-family:'DM Mono',monospace; letter-spacing:1px; text-transform:uppercase; }
+
+.map-legend-box {
+  position: absolute; bottom: 24px; right: 24px;
+  background: rgba(10,10,8,0.88); border: 1px solid var(--line); padding: 16px 20px;
+  backdrop-filter: blur(8px);
+}
+.mlb-title { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--dim); margin-bottom:10px; }
+.mlb-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.mlb-dot { width:9px; height:9px; border-radius:50%; }
+.mlb-lbl { font-size:12px; color:var(--fog); font-weight:300; }
+
+/* ═══════════════════════════════════════════
+   NEWSLETTER + FOOTER
+   ═══════════════════════════════════════════ */
+.nl {
+  padding: 120px 60px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  border-top: 1px solid var(--line);
+}
+.nl-left-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--gold); margin-bottom:16px; }
+.nl-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px,5vw,66px); font-weight: 900; line-height: 0.95;
+  margin-bottom: 20px;
+}
+.nl-title em { font-style: italic; color: var(--gold); }
+.nl-sub { font-size: 14px; color: var(--fog); line-height: 1.75; font-weight: 300; }
+.nl-form { display: flex; flex-direction: column; gap: 16px; }
+.nl-in {
+  background: transparent; border: none;
+  border-bottom: 1px solid var(--line); padding: 14px 0;
+  font-family: 'DM Sans', sans-serif; font-size: 15px;
+  color: var(--paper); font-weight: 300; transition: border-color 0.25s;
+}
+.nl-in::placeholder { color: var(--dim); }
+.nl-in:focus { outline: none; border-color: var(--gold); }
+.nl-submit {
+  align-self: flex-start;
+  display: flex; align-items: center; gap: 16px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--ink); background: var(--paper); border: none;
+  padding: 16px 32px; cursor: pointer; transition: background 0.25s, gap 0.25s;
+}
+.nl-submit:hover { background: var(--gold2); gap: 24px; }
+.nl-submit-a { font-size: 14px; }
+.nl-note { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1.5px; color:var(--dim); opacity:0.6; }
+
+footer {
+  padding: 40px 60px; border-top: 1px solid var(--line);
+  display: flex; align-items:center; justify-content:space-between; flex-wrap: wrap; gap: 20px;
+}
+.f-logo { font-family:'Playfair Display',serif; font-weight:900; font-size:17px; letter-spacing:3px; color:var(--paper); }
+.f-logo em { font-style:italic; color:var(--gold); }
+.f-links { display:flex; gap:28px; list-style:none; }
+.f-links a { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--dim); text-decoration:none; transition:color 0.25s; }
+.f-links a:hover { color:var(--fog); }
+.f-copy { font-family:'DM Mono',monospace; font-size:10px; color:var(--dim); opacity:0.5; letter-spacing:1px; }
+
+/* ═══════════════════════════════════════════
+   DETAIL SLIDE-OVER DRAWER
+   ═══════════════════════════════════════════ */
+#detailOverlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(6,6,5,0.7);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+#detailOverlay.open { opacity: 1; pointer-events: all; }
+#detailDrawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 2001;
+  width: min(600px, 95vw);
+  background: #0D0D0B;
+  border-left: 1px solid var(--line);
+  overflow-y: auto; overflow-x: hidden;
+  transform: translateX(100%);
+  transition: transform 0.5s cubic-bezier(.16,1,.3,1);
+  display: flex; flex-direction: column;
+}
+#detailDrawer.open { transform: translateX(0); }
+#detailDrawer::-webkit-scrollbar { width: 3px; }
+#detailDrawer::-webkit-scrollbar-thumb { background: var(--line); }
+
+.d-close {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; justify-content: flex-end; align-items: center;
+  padding: 20px 28px;
+  background: rgba(13,13,11,0.95);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.d-close-btn {
+  background: none; border: 1px solid var(--line); color: var(--dim);
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 8px 16px; cursor: pointer; transition: all 0.2s;
+}
+.d-close-btn:hover { border-color: var(--gold); color: var(--gold2); }
+
+.d-hero-img {
+  width: 100%; height: 300px; object-fit: cover;
+  display: block; flex-shrink: 0; filter: brightness(0.8);
+}
+.d-hero-img-fallback {
+  width: 100%; height: 300px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 80px; font-weight: 900;
+  color: transparent; -webkit-text-stroke: 1px rgba(184,150,62,0.2);
+}
+.d-hero-img-fallback.sativa { background: radial-gradient(ellipse at 50% 30%, #1a3d18 0%, #061006 100%); }
+.d-hero-img-fallback.indica { background: radial-gradient(ellipse at 50% 40%, #1a1040 0%, #060410 100%); }
+.d-hero-img-fallback.hybrid { background: radial-gradient(ellipse at 50% 40%, #2a2008 0%, #0a0800 100%); }
+.d-hero-img-fallback.shop   { background: radial-gradient(ellipse at 50% 40%, #1C3D28 0%, #060E09 100%); }
+
+.d-body { padding: 40px 40px 60px; flex: 1; }
+.d-badge {
+  display: inline-block; font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+  padding: 5px 12px; margin-bottom: 20px;
+}
+.d-badge.sativa { color: #A8C46A; border: 1px solid rgba(168,196,106,0.3); background: rgba(168,196,106,0.07); }
+.d-badge.indica { color: #9BB5D6; border: 1px solid rgba(106,174,214,0.3); background: rgba(106,174,214,0.07); }
+.d-badge.hybrid { color: var(--gold2); border: 1px solid var(--line); background: rgba(184,150,62,0.07); }
+.d-badge.shop   { color: var(--gold2); border: 1px solid var(--line); background: rgba(184,150,62,0.07); }
+
+.d-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 42px); font-weight: 900; line-height: 1.05;
+  color: var(--paper); margin-bottom: 8px;
+}
+.d-origin {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--dim); letter-spacing: 2px; margin-bottom: 28px;
+}
+.d-desc {
+  font-size: 15px; color: var(--fog); line-height: 1.85;
+  font-weight: 300; margin-bottom: 32px;
+  border-left: 2px solid var(--line); padding-left: 20px;
+}
+.d-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--line); margin-bottom: 32px;
+}
+.d-stat { background: #0D0D0B; padding: 20px 16px; text-align: center; }
+.d-stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700; color: var(--gold2); line-height: 1;
+}
+.d-stat-l {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--dim); margin-top: 5px;
+}
+.d-section-label {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.d-section-label::before { content:''; flex: 1; height: 1px; background: var(--line); }
+
+.d-bars { margin-bottom: 28px; display: flex; flex-direction: column; gap: 12px; }
+.d-bar-row { display: flex; align-items: center; gap: 12px; }
+.d-bar-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); width: 32px; flex-shrink: 0; }
+.d-bar-track { flex: 1; height: 4px; background: rgba(242,237,228,0.06); border-radius: 3px; overflow: hidden; }
+.d-bar-fill { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(.16,1,.3,1) 0.3s; }
+.d-bar-fill.thc { background: linear-gradient(to right, var(--gold), var(--gold2)); }
+.d-bar-fill.cbd { background: linear-gradient(to right, var(--sage), #72B86A); }
+.d-bar-val { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--paper); width: 40px; text-align: right; flex-shrink: 0; }
+
+.d-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+.d-pill {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 5px 11px; border: 1px solid var(--line); color: var(--fog);
+}
+.d-pill.effect { color: var(--sage); border-color: rgba(74,103,65,0.3); }
+.d-pill.aroma  { color: #C4946A; border-color: rgba(196,148,106,0.3); }
+.d-pill.flavor { color: var(--gold2); border-color: var(--line); }
+
+.d-terps { margin-bottom: 28px; display: flex; flex-direction: column; gap: 10px; }
+.d-terp-row { display: flex; align-items: center; gap: 12px; }
+.d-terp-name { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--fog); width: 110px; flex-shrink: 0; letter-spacing: 1px; }
+.d-terp-bar  { flex: 1; height: 2px; background: rgba(242,237,228,0.06); }
+.d-terp-fill { height: 100%; background: linear-gradient(to right, #C4946A, #D4AF5A); transition: width 1s ease 0.5s; }
+.d-terp-pct  { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--dim); width: 36px; text-align: right; }
+
+.d-best-for {
+  background: rgba(74,103,65,0.08); border: 1px solid rgba(74,103,65,0.2);
+  padding: 20px 24px; margin-bottom: 28px;
+}
+.d-best-for-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--sage); margin-bottom: 8px; }
+.d-best-for-text { font-size: 13px; color: var(--fog); line-height: 1.6; font-weight: 300; }
+
+.d-level { display: flex; gap: 5px; margin-bottom: 28px; }
+.d-level-dot { width: 24px; height: 4px; background: rgba(242,237,228,0.1); transition: background 0.3s; }
+.d-level-dot.on { background: var(--gold); }
+
+.d-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+.d-tag {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 10px; border: 1px solid var(--line); color: var(--gold);
+}
+.d-cta {
+  display: flex; align-items: center; gap: 16px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--ink); background: var(--gold2); border: none;
+  padding: 16px 28px; cursor: pointer;
+  transition: background 0.25s, gap 0.25s; margin-top: 16px;
+}
+.d-cta:hover { background: #E8C96A; gap: 24px; }
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════════ */
+.reveal {
+  opacity:0; transform:translateY(32px);
+  transition: opacity 0.9s cubic-bezier(.16,1,.3,1), transform 0.9s cubic-bezier(.16,1,.3,1);
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-2 { transition-delay: 0.12s; }
+.reveal-3 { transition-delay: 0.24s; }
+
+/* ═══════════════════════════════════════════
+   MOBILE
+   ═══════════════════════════════════════════ */
+.nav-ham {
+  display:none; flex-direction:column; gap:5px; cursor:pointer;
+  background:none; border:none; padding:4px;
+}
+.nav-ham span { width:22px; height:1px; background:var(--paper); display:block; transition:all 0.3s; }
+.mobile-menu {
+  display:flex; position:fixed; inset:0; z-index:400;
+  background:rgba(10,10,8,0.98); flex-direction:column;
+  align-items:center; justify-content:center; gap:32px;
+  opacity:0; pointer-events:none;
+  transform:translateY(-12px);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.16,1,.3,1);
+  will-change: opacity, transform;
+}
+.mobile-menu.open { opacity:1; pointer-events:auto; transform:translateY(0); }
+.mobile-menu a {
+  font-family:'Playfair Display',serif; font-size:36px; font-weight:700;
+  color:var(--paper); text-decoration:none; letter-spacing:-1px; transition:color 0.2s;
+}
+.mobile-menu a:hover { color:var(--gold); }
+.mobile-menu-close {
+  position:absolute; top:28px; right:28px;
+  background:none; border:none; color:var(--fog); font-size:28px; cursor:pointer;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-menu { display:none; }
+  .nav-cta { display:none; }
+  .nav-ham { display:flex; }
+  body { cursor: auto; }
+  .hero-content { padding: 0 24px; }
+  .hero-h1 { font-size: clamp(48px,13vw,80px); letter-spacing:-2px; }
+  .hero-bottom { grid-template-columns:1fr; gap:24px; padding:32px 24px 0; }
+  .hero-rule { left:24px; }
+  .hero-issue { right:24px; }
+  .scroll-ind { right:24px; }
+  .cities-strip { padding:80px 24px; }
+  .city-mosaic { grid-template-columns:1fr 1fr; grid-template-rows:280px 160px 160px; }
+  .mosaic-cell.hero-cell { grid-row:1/1; grid-column:1/3; }
+  .manifesto { grid-template-columns:1fr; gap:32px; padding:80px 24px; }
+  .manifesto-side-num { font-size:80px; }
+  .page-hero { grid-template-columns:1fr; gap:24px; padding:60px 24px 40px; }
+  .shops-controls-bar { padding:20px 24px; flex-wrap:wrap; }
+  .shops-table { padding:0 24px 60px; }
+  .shops-table-head { grid-template-columns:40px 1fr 100px; }
+  .shops-table-head .th:nth-child(4),
+  .shops-table-head .th:nth-child(5) { display:none; }
+  .shop-row { grid-template-columns:40px 1fr 100px; }
+  .shop-row .sr-tags,
+  .shop-row .sr-rating { display:none; }
+  .cities-editorial { padding:24px; }
+  .city-row { grid-template-columns:50px 1fr 90px; }
+  .city-row-desc, .city-row-thumb { display:none; }
+  .tips-grid { grid-template-columns:1fr; padding:24px 24px 0; }
+  .tip-cell { padding:36px 28px; }
+  .price-section { padding:0 24px 60px; }
+  .legal-strip { margin:0 24px 40px; }
+  .blog-featured-wrap { grid-template-columns:1fr; }
+  .blog-feat-visual { min-height:200px; }
+  .blog-feat-body { padding:36px 28px; }
+  .blog-cards { grid-template-columns:1fr; }
+  .strains-grid { grid-template-columns:repeat(2,1fr); padding:24px; gap:12px; }
+  .nl { grid-template-columns:1fr; gap:40px; padding:80px 24px; }
+  footer { padding:32px 24px; flex-direction:column; gap:16px; align-items:flex-start; }
+  #map-page.on { grid-template-columns:1fr; height:auto; flex-direction:column; display:flex; }
+  .map-panel { height:300px; border-right:none; border-bottom:1px solid var(--line); }
+  .map-view { height:60vh; }
+  .hero-stat-n { font-size:38px; }
+}
+
+/* ═══════════════════════════════════════════
+   ADVANCED ANIMATIONS
+   ═══════════════════════════════════════════ */
+
+/* â”€â”€â”€ Staggered Card Reveal â”€â”€â”€ */
+.strain-card.reveal {
+  opacity: 0;
+  transform: translateY(40px) scale(0.97);
+  transition: opacity 0.7s cubic-bezier(.16,1,.3,1),
+              transform 0.7s cubic-bezier(.16,1,.3,1);
+}
+.strain-card.reveal.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.strain-card.reveal:nth-child(3n+2) { transition-delay: 0.1s; }
+.strain-card.reveal:nth-child(3n+3) { transition-delay: 0.2s; }
+
+/* â”€â”€â”€ City Row Stagger â”€â”€â”€ */
+.city-row.reveal {
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.6s cubic-bezier(.16,1,.3,1),
+              transform 0.6s cubic-bezier(.16,1,.3,1);
+}
+.city-row.reveal.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.city-row.reveal:nth-child(2) { transition-delay: 0.08s; }
+.city-row.reveal:nth-child(3) { transition-delay: 0.16s; }
+.city-row.reveal:nth-child(4) { transition-delay: 0.24s; }
+.city-row.reveal:nth-child(5) { transition-delay: 0.32s; }
+.city-row.reveal:nth-child(6) { transition-delay: 0.40s; }
+.city-row.reveal:nth-child(7) { transition-delay: 0.48s; }
+.city-row.reveal:nth-child(8) { transition-delay: 0.56s; }
+
+/* â”€â”€â”€ Smooth Pane Transitions â”€â”€â”€ */
+.pane {
+  display: none;
+  opacity: 0;
+  animation: none;
+}
+.pane.on {
+  display: block;
+  animation: paneIn 0.6s cubic-bezier(.16,1,.3,1) forwards;
+  will-change: opacity, transform;
+}
+@keyframes paneIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Override for map which uses grid */
+#map-page.on {
+  animation: paneIn 0.6s cubic-bezier(.16,1,.3,1) forwards;
+}
+
+/* â”€â”€â”€ Ambient Floating Particles â”€â”€â”€ */
+/* ambient particles removed */
+
+/* â”€â”€â”€ Counter Animation â”€â”€â”€ */
+.hero-stat-n[data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* â”€â”€â”€ Magnetic Button Effect â”€â”€â”€ */
+.hero-cta, .nav-cta, .d-cta {
+  position: relative;
+  overflow: hidden;
+}
+.hero-cta::before, .nav-cta::before, .d-cta::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%),
+              rgba(255,255,255,0.12) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hero-cta:hover::before, .nav-cta:hover::before, .d-cta:hover::before {
+  opacity: 1;
+}
+
+/* â”€â”€â”€ Glow Accent on strain cards â”€â”€â”€ */
+.strain-card::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px;
+  right: -1px; bottom: -1px;
+  border-radius: 17px;
+  background: conic-gradient(
+    from 180deg,
+    transparent 0%,
+    rgba(184,150,62,0) 40%,
+    rgba(184,150,62,0.15) 50%,
+    rgba(184,150,62,0) 60%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.5s;
+  z-index: -1;
+}
+.strain-card:hover::before {
+  opacity: 1;
+  animation: glowSpin 4s linear infinite;
+}
+@keyframes glowSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* â”€â”€â”€ Mosaic Shimmer â”€â”€â”€ */
+.mosaic-cell::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 40%,
+    rgba(184,150,62,0.06) 50%,
+    transparent 60%
+  );
+  background-size: 300% 300%;
+  border-radius: 14px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.mosaic-cell:hover::before {
+  opacity: 1;
+  animation: shimmer 2s ease infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 200%; }
+  100% { background-position: -200% -200%; }
+}
+
+/* â”€â”€â”€ Effect pill pop-in â”€â”€â”€ */
+.sc-eff {
+  border-radius: 4px;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s, background 0.2s;
+}
+.sc-eff:hover {
+  transform: translateY(-2px);
+  background: rgba(74,103,65,0.1);
+}
+
+/* â”€â”€â”€ Shop row pulse on hover â”€â”€â”€ */
+.shop-row::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.3s cubic-bezier(.16,1,.3,1);
+}
+.shop-row:hover::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* â”€â”€â”€ Smooth scrollbar â”€â”€â”€ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb {
+  background: rgba(184,150,62,0.3);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(184,150,62,0.5);
+}
+
+/* â”€â”€â”€ Section divider animation â”€â”€â”€ */
+.cities-strip, .manifesto, .ticker {
+  position: relative;
+}
+.cities-strip::before, .manifesto::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 60px; right: 60px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  opacity: 0.3;
+}
+
+/* ─── CURRENCY BAR ─── */
+.currency-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 0 20px;
+}
+.currency-bar-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.currency-btn-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cur-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fog);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cur-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.cur-btn.on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  font-weight: 600;
+}
+.currency-rate-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--dim);
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .city-mosaic { grid-template-columns:1fr; grid-template-rows:auto; }
+  .mosaic-cell { min-height:180px; }
+  .mosaic-cell.hero-cell { grid-column:1; }
+  .blog-cards { grid-template-columns:1fr; }
+  .currency-bar { flex-direction: column; align-items: flex-start; }
+  .currency-rate-label { margin-left: 0; }
+}
+
+
+
+
+/* ═══════════════════════════════════════
+   NEW FEATURES: Quiz, Search, Toast, Favs
+   ═══════════════════════════════════════ */
+
+/* ── Strain Finder Quiz panel ── */
+.sfq-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:900;opacity:0;pointer-events:none;transition:opacity .3s}
+.sfq-overlay.open{opacity:1;pointer-events:all}
+.sfq{position:fixed;right:0;top:0;bottom:0;width:min(480px,100vw);background:#0A0A08;border-left:1px solid rgba(184,150,62,.2);z-index:901;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.6)}
+.sfq.open{transform:translateX(0)}
+.sfq-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 1.5rem 1rem;border-bottom:1px solid rgba(184,150,62,.2)}
+.sfq-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:#D4AF5A;letter-spacing:.04em}
+.sfq-close{background:none;border:1px solid rgba(255,255,255,.15);color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.sfq-close:hover{background:rgba(184,150,62,.2)}
+#sfqBody{flex:1;overflow-y:auto;padding:1.5rem}
+.sfq-q{font-size:.95rem;color:rgba(242,237,228,.7);margin-bottom:1.2rem;line-height:1.5}
+.sfq-opts{display:flex;flex-direction:column;gap:.6rem}
+.sfq-opt{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:#F2EDE4;padding:.9rem 1.1rem;border-radius:8px;cursor:pointer;text-align:left;font-size:.9rem;transition:all .2s}
+.sfq-opt:hover{background:rgba(184,150,62,.12);border-color:rgba(184,150,62,.4);color:#D4AF5A}
+.sfq-back{background:none;border:none;color:rgba(255,255,255,.35);cursor:pointer;font-size:.8rem;margin-bottom:1rem;padding:0;text-decoration:underline;display:block}
+.sfq-result{text-align:center;padding:1rem 0}
+.sfq-result-label{font-family:'Playfair Display',serif;font-size:1.6rem;color:#D4AF5A;margin-bottom:.5rem}
+.sfq-result-desc{color:rgba(242,237,228,.65);font-size:.9rem;line-height:1.6;margin-bottom:1.5rem}
+.sfq-cta{background:#B8963E;color:#0A0A08;border:none;padding:.8rem 2rem;border-radius:24px;cursor:pointer;font-size:.9rem;font-weight:700;letter-spacing:.04em;transition:background .2s}
+.sfq-cta:hover{background:#D4AF5A}
+
+/* ── Strain Search Bar ── */
+.strain-search-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:1.2rem 60px;background:rgba(10,10,8,.8);border-bottom:1px solid rgba(184,150,62,.12)}
+@media(max-width:768px){.strain-search-bar{padding:1rem 1.5rem}}
+.strain-s-input{flex:1;min-width:180px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#F2EDE4;padding:.65rem 1rem;border-radius:24px;font-size:.9rem;outline:none;transition:border-color .2s;font-family:'DM Sans',sans-serif}
+.strain-s-input::placeholder{color:rgba(255,255,255,.25)}
+.strain-s-input:focus{border-color:rgba(184,150,62,.5)}
+.stf-btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.stf-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:rgba(242,237,228,.55);padding:.45rem 1rem;border-radius:20px;cursor:pointer;font-size:.82rem;font-weight:500;transition:all .2s;font-family:'DM Sans',sans-serif}
+.stf-btn:hover{border-color:rgba(184,150,62,.4);color:#D4AF5A}
+.stf-btn.active{background:#B8963E;border-color:#B8963E;color:#0A0A08;font-weight:700}
+
+/* ── Toast ── */
+#ts-toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:#1a1a16;color:#F2EDE4;border:1px solid rgba(184,150,62,.25);padding:.75rem 1.5rem;border-radius:8px;font-size:.88rem;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:9999;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s;opacity:0;pointer-events:none;white-space:nowrap;font-family:'DM Sans',sans-serif}
+#ts-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ── Scroll-to-top ── */
+#scroll-top{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:#B8963E;border:none;border-radius:50%;color:#0A0A08;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(16px);transition:opacity .3s,transform .3s,background .2s;z-index:500;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+#scroll-top.visible{opacity:1;transform:translateY(0)}
+#scroll-top:hover{background:#D4AF5A}
+
+/* ── Favorites ── */
+.fav-btn{background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;line-height:1}
+.fav-btn:hover,.fav-btn.active{color:#D4AF5A;border-color:#B8963E;background:rgba(184,150,62,.08)}
+
+/* ── Strain Finder trigger button ── */
+.sfq-trigger-btn{display:inline-flex;align-items:center;gap:10px;margin-top:1.5rem;background:transparent;border:1px solid rgba(184,150,62,.35);color:#D4AF5A;padding:.7rem 1.4rem;border-radius:4px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;transition:all .25s}
+.sfq-trigger-btn:hover{background:rgba(184,150,62,.1);border-color:#B8963E;transform:translateY(-2px)}
+.sfq-trigger-icon{font-size:.6rem;color:#B8963E;transition:transform .25s}
+.sfq-trigger-btn:hover .sfq-trigger-icon{transform:rotate(90deg)}
+
+/* ═══════════════════════════════════════
+   PRODUCTION-GRADE VISUAL OVERHAUL
+   ═══════════════════════════════════════ */
+
+/* Fix: map pane must use display:grid, not display:block from pane-enter */
+#map-page.on { animation: none !important; }
+
+/* Fix: page-hero needs to clear the fixed navbar (72px + extra) */
+.page-hero { padding-top: 112px; }
+
+/* ── Hero glow ── */
+#home::before {
+  content:'';
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:900px; height:400px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(184,150,62,.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-stat { position:relative; }
+.hero-stat + .hero-stat::before {
+  content:'';
+  position:absolute; left:0; top:10%; height:80%;
+  width:1px; background:var(--line);
+}
+
+/* ── Cities editorial improvements ── */
+.city-row {
+  position:relative;
+  border-left: 2px solid transparent;
+  transition: background 0.3s, border-color 0.3s;
+}
+.city-row:hover { border-left-color: var(--gold); }
+.city-row-thumb img { aspect-ratio:1; object-fit:cover; }
+.city-row-badge {
+  display:inline-block; font-size:9px; letter-spacing:2px; text-transform:uppercase;
+  padding:3px 8px; border:1px solid rgba(184,150,62,.3); color:var(--gold2);
+  font-family:'DM Mono',monospace; border-radius:2px;
+}
+
+/* ── Shops table improvements ── */
+.shop-row {
+  position:relative;
+  border-left: 2px solid transparent;
+  transition: background 0.25s, border-color 0.25s;
+}
+.shop-row:hover { border-left-color: var(--gold); background:rgba(184,150,62,.025); }
+.sr-tags .tag { font-size:9px; padding:3px 8px; border-radius:3px; }
+.tag.premium { background:rgba(184,150,62,.12); color:var(--gold2); border:1px solid rgba(184,150,62,.2); }
+.tag.organic { background:rgba(74,103,65,.15); color:#7db87a; border:1px solid rgba(74,103,65,.25); }
+.tag.local   { background:rgba(200,191,176,.06); color:var(--fog); border:1px solid rgba(200,191,176,.15); }
+
+/* ── Strain card improvements ── */
+.sc-type { font-size:10px !important; padding:6px 14px !important; letter-spacing:2.5px; }
+.sc-name { letter-spacing:-.3px; }
+.sc-stats { display:flex; gap:16px; margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,.05); }
+.sc-stat-item { display:flex; flex-direction:column; gap:4px; }
+.sc-stat-label { font-family:'DM Mono',monospace; font-size:8px; letter-spacing:2px; color:var(--dim); text-transform:uppercase; }
+.sc-stat-val   { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:var(--paper); }
+
+/* ── Blog featured improvements ── */
+.blog-feat-visual { min-height:400px !important; }
+.blog-feat-cat {
+  display:inline-block; background:var(--gold); color:var(--ink);
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px;
+  text-transform:uppercase; padding:5px 12px; border-radius:2px; margin-bottom:16px;
+}
+
+/* ── Map improvements ── */
+.map-view {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(15,26,14,.95) 0%, rgba(6,8,5,.98) 100%);
+  position:relative;
+}
+.map-view::before {
+  content:'';
+  position:absolute; inset:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(184,150,62,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184,150,62,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+/* Pin pulse for premium dispensaries */
+@keyframes pin-pulse {
+  0%,100% { r: 7; opacity:.9; }
+  50%      { r: 9; opacity:.6; }
+}
+circle.premium-pin { animation: pin-pulse 2s ease-in-out infinite; }
+
+/* ── Detail drawer improvements ── */
+.detail-drawer {
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+/* ── Tips grid improvements ── */
+.tip-cell {
+  border: 1px solid rgba(184,150,62,.08);
+  transition: border-color .3s, background .3s;
+}
+.tip-cell:hover { border-color:rgba(184,150,62,.22); background:rgba(184,150,62,.03); }
+.tip-icon-wrap { margin-bottom:20px; }
+.tip-icon-wrap svg { width:32px; height:32px; opacity:.7; }
+
+/* ── Newsletter section ── */
+.nl-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,150,62,.12); }
+
+/* ── Footer ── */
+footer {
+  background: rgba(0,0,0,.5) !important;
+  border-top: 1px solid rgba(184,150,62,.12) !important;
+}
+.f-logo em { color:var(--gold); }
+
+/* ── Global focus ring ── */
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 3px;
+}
+
+/* ── Better scrollbar ── */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(184,150,62,.2); border-radius:2px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(184,150,62,.4); }
+
+/* ── Smooth image loading ── */
+img { background:rgba(255,255,255,.02); }
+
+/* ── Mobile touch targets ── */
+@media(max-width:900px) {
+  .nav-ham { min-width:44px; min-height:44px; }
+  .stf-btn { min-height:40px; padding:.55rem 1rem; }
+  .strain-s-input { min-height:44px; }
+  .map-s { min-height:44px; padding:12px 0; }
+}
+
+/* ── Tablet strain grid (2 cols 480-768) ── */
+@media(max-width:768px) and (min-width:480px) {
+  .strains-grid { grid-template-columns:repeat(2,1fr); gap:10px; padding:32px 16px; }
+}
+@media(max-width:479px) {
+  .strains-grid { grid-template-columns:1fr; padding:20px 16px; }
+}
+.sfq-trigger-icon{font-size:.6rem;color:#B8963E}
+
+/* ── Map svg wrap ── */
+.map-svg-wrap{display:flex;align-items:center;justify-content:center;height:100%;padding:40px;}
+.map-svg-wrap svg{max-height:calc(100vh - 160px);width:auto;filter:drop-shadow(0 0 40px rgba(74,103,65,.15));}
+
+/* ── Better scrollbar globally ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(184,150,62,.25);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(184,150,62,.45)}
+
+/* sc-img shimmer handled by global img rule above */
+
+/* ── Improve nav active state with gold dot ── */
+.nav-menu a.active{color:var(--paper)}
+.nav-menu a.active::before{content:'·';position:absolute;top:-12px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:1.2rem}
+
+/* footer base handled above */
+
+/* ── Page section min-height so short content doesn't look wrong ── */
+#cities,#shops,#strains,#tips,#blog{min-height:100vh}
+
+/* ── Smooth reveal utility ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ═══════════════════════════════════════════
+   AUDIT FIXES — Production Polish Pass
+   ═══════════════════════════════════════════ */
+
+/* ── FIX 1: Remove duplicate scrollbar declarations (keep one clean set) ── */
+/* Duplicate ::-webkit-scrollbar blocks at lines ~1798-1802 are superseded by
+   the block at ~1767-1771; override to ensure the stronger values win */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(184,150,62,0.25); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(184,150,62,0.45); }
+
+/* ── FIX 2: Shops table — overflow on mobile so last column never clips ── */
+.shops-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.shops-table-head,
+.shop-row { min-width: 600px; }
+
+/* ── FIX 3: Shops controls bar — input/select don't overflow on small screens ── */
+.s-input { max-width: 100%; width: clamp(140px, 30vw, 260px); }
+.s-select { max-width: 100%; }
+
+/* ── FIX 4: strains-grid gap corrected — 2px gap at 900px looks broken ── */
+@media (max-width: 900px) {
+  .strains-grid { gap: 12px !important; }
+}
+
+/* ── FIX 5: strain-card — enforce consistent image aspect ratio ── */
+.sc-img { aspect-ratio: 4/3; height: auto; min-height: 220px; }
+
+/* ── FIX 6: strain-card filter logic — cards hidden via display:none break
+   the grid; use visibility + height collapse instead for layout integrity ── */
+.strain-card[style*="display: none"],
+.strain-card[style*="display:none"] {
+  display: none !important;
+}
+
+/* ── FIX 7: Empty states for shops, strains, cities ── */
+.ts-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-8) var(--sp-4);
+  text-align: center;
+  gap: var(--sp-3);
+}
+.ts-empty-icon {
+  font-size: 48px;
+  opacity: 0.3;
+  margin-bottom: var(--sp-2);
+}
+.ts-empty-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--fog);
+}
+.ts-empty-sub {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--dim);
+  font-weight: 300;
+  max-width: 320px;
+  line-height: 1.65;
+}
+/* Empty state for shops is a block (not grid) */
+#shopsBody .ts-empty { display: flex; }
+
+/* ── FIX 8: Hero — ensure .hero-rule and .hero-issue don't overflow on
+   very narrow viewports (< 360px) ── */
+@media (max-width: 400px) {
+  .hero-rule { display: none; }
+  .hero-issue { display: none; }
+  .scroll-ind { display: none; }
+  .hero-content { padding: 0 var(--sp-4); }
+}
+
+/* ── FIX 9: city-row thumb — respect its own column width, not aspect-ratio
+   override that caused height collapse in some browsers ── */
+.city-row-thumb { height: 100%; min-height: 80px; }
+.city-row-thumb img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: unset; }
+
+/* ── FIX 10: .city-row grid — the 5-column desktop layout clips on
+   1024px-1200px range; allow last column to flex ── */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .city-row { grid-template-columns: 60px 100px 1fr 180px 120px; }
+}
+
+/* ── FIX 11: blog-cards grid — enforce 2-col on 600–900px ── */
+@media (max-width: 900px) and (min-width: 601px) {
+  .blog-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── FIX 12: tips-grid — last odd cell should span full width at 1-col ── */
+@media (max-width: 900px) {
+  .tip-cell:last-child:nth-child(odd) { border-right: none; }
+}
+
+/* ── FIX 13: map-panel — panel list needs max-height + scroll on mobile ── */
+@media (max-width: 900px) {
+  .map-panel { overflow-y: auto; }
+}
+
+/* ── FIX 14: detail drawer — ensure it never exceeds viewport width ── */
+#detailDrawer {
+  max-width: min(520px, 100vw);
+  box-sizing: border-box;
+}
+
+/* ── FIX 15: hero-bottom stats row — prevent text from overflowing
+   the stat number on narrow screens ── */
+.hero-stat-n {
+  word-break: break-word;
+  hyphens: auto;
+}
+@media (max-width: 480px) {
+  .hero-stat-n { font-size: clamp(28px, 9vw, 44px); }
+  .hero-stat-l { font-size: 10px; }
+}
+
+/* ── FIX 16: page-hero title on 600-900px — too large, clamp more ── */
+@media (max-width: 900px) {
+  .page-hero-title { font-size: clamp(36px, 8vw, 64px); }
+}
+
+/* ── FIX 17: nav-menu link position:relative needed for ::before dot ── */
+.nav-menu a { position: relative; }
+
+/* ── FIX 18: region filter buttons — add proper min touch target ── */
+.rf-btn {
+  min-height: 36px;
+  padding: 8px 16px;
+  border-radius: 2px;
+}
+
+/* ── FIX 19: sfq (quiz panel) — ensure it doesn't cover on tiny phones ── */
+@media (max-width: 480px) {
+  .sfq { width: 100vw; }
+}
+
+/* ── FIX 20: strain search bar padding on sub-480 ── */
+@media (max-width: 480px) {
+  .strain-search-bar { padding: 0.75rem var(--sp-4); gap: 0.5rem; }
+  .stf-btns { gap: 0.3rem; }
+  .stf-btn { font-size: 0.78rem; padding: 0.4rem 0.75rem; }
+}
+
+/* ── FIX 21: price table — horizontal scroll on mobile ── */
+.price-section { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pt { min-width: 480px; }
+
+/* ── FIX 22: hero kicker line — use flex-shrink:0 so line never collapses ── */
+.hero-kicker-line { flex-shrink: 0; }
+
+/* ── FIX 23: footer layout — flex-wrap on medium screens ── */
+footer { flex-wrap: wrap; }
+
+/* ── FIX 24: manifesto text — improve readability with proper line-height ── */
+.manifesto-text {
+  font-size: clamp(14px, 1.4vw, 16px);
+  line-height: 1.85;
+  color: var(--fog);
+}
+
+/* ── FIX 25: blog bc card — enforce min-height and consistent padding ── */
+.bc {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+.bc-title {
+  flex: 1;
+}
+
+/* ── FIX 26: hero CTA buttons — polished size on all screens ── */
+.hero-cta {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .hero-cta { font-size: 11px; padding: 14px 24px; }
+}
+
+/* ── FIX 27: loader bar — ensure it always shows above canvas ── */
+.loader-bar { position: relative; z-index: 3; }
+.loader-tagline { position: relative; z-index: 3; }
+.loader-flag { position: relative; z-index: 3; }
+
+/* ── FIX 28: Improve color contrast — .dim text on dark backgrounds:
+   --dim #8a8480 on #0A0A08 = ~4.5:1, acceptable. Boost for small text ── */
+.sr-loc, .sc-origin, .city-row-sub, .bc-meta {
+  color: #9e9a96; /* slightly lighter than --dim for small label text */
+}
+
+/* ── FIX 29: Strain card body — consistent internal spacing ── */
+.sc-body {
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--sp-2);
+}
+.sc-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--paper);
+}
+.sc-desc {
+  font-size: 13px;
+  color: var(--fog);
+  line-height: 1.65;
+  font-weight: 300;
+  flex: 1;
+}
+
+/* ── FIX 30: sc-effects pill spacing ── */
+.sc-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-top: auto;
+  padding-top: var(--sp-2);
+}
+.sc-eff {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid rgba(184,150,62,0.2);
+  color: var(--gold2);
+  border-radius: 3px;
+  background: rgba(184,150,62,0.04);
+}
+
+  </style>
+<link rel="stylesheet" href="css/premium.css">
+</head>
+<body>
+
+
+
+  <!-- GRAIN -->
+  <div id="grain"></div>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <canvas id="smokeCanvas"></canvas>
+    <div class="loader-brand" id="loaderBrand">
+      <div class="loader-thai">Thai</div>
+      <div class="loader-smoke-word">Smoke</div>
+      <div class="loader-flag">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="loader-tagline">The Green Guide · Thailand</div>
+      <div class="loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ NAV ═══════════════════ -->
+  <nav>
+    <div class="nav-logo">
+      <div class="nav-logo-text"><span class="nav-logo-thai">Thai</span><em>Smoke</em></div>
+      <div class="nav-logo-flag"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="#" onclick="go('home')" id="nl-home" class="active">Home</a></li>
+      <li><a href="#" onclick="go('cities')" id="nl-cities">Cities</a></li>
+      <li><a href="#" onclick="go('shops')" id="nl-shops">Directory</a></li>
+      <li><a href="#" onclick="go('strains')" id="nl-strains">Strains</a></li>
+      <li><a href="#" onclick="go('tips')" id="nl-tips">Travel Tips</a></li>
+      <li><a href="#" onclick="go('blog')" id="nl-blog">Journal</a></li>
+      <li><a href="#" onclick="go('map-page')" id="nl-map-page">Map</a></li>
+    </ul>
+    <button class="nav-cta" onclick="go('shops')">Explore Directory</button>
+    <button class="nav-ham" onclick="document.getElementById('mobileMenu').classList.add('open')" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" onclick="document.getElementById('mobileMenu').classList.remove('open')">✕</button>
+    <a href="#" onclick="go('home');document.getElementById('mobileMenu').classList.remove('open')">Home</a>
+    <a href="#" onclick="go('cities');document.getElementById('mobileMenu').classList.remove('open')">Cities</a>
+    <a href="#" onclick="go('shops');document.getElementById('mobileMenu').classList.remove('open')">Directory</a>
+    <a href="#" onclick="go('strains');document.getElementById('mobileMenu').classList.remove('open')">Strains</a>
+    <a href="#" onclick="go('tips');document.getElementById('mobileMenu').classList.remove('open')">Travel Tips</a>
+    <a href="#" onclick="go('blog');document.getElementById('mobileMenu').classList.remove('open')">Journal</a>
+    <a href="#" onclick="go('map-page');document.getElementById('mobileMenu').classList.remove('open')">Map</a>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       ① HOME
+       ═══════════════════════════════════════════ -->
+  <div id="home" class="pane on">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-lines">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+          <line x1="0" y1="220" x2="1440" y2="220" stroke="rgba(184,150,62,0.05)" stroke-width="1"/>
+          <line x1="0" y1="680" x2="1440" y2="680" stroke="rgba(184,150,62,0.05)" stroke-width="1"/>
+          <line x1="720" y1="0" x2="720" y2="900" stroke="rgba(184,150,62,0.04)" stroke-width="1"/>
+          <line x1="0" y1="900" x2="900" y2="0" stroke="rgba(184,150,62,0.025)" stroke-width="1"/>
+          <circle cx="1100" cy="450" r="320" stroke="rgba(184,150,62,0.04)" stroke-width="1" fill="none"/>
+          <circle cx="1100" cy="450" r="180" stroke="rgba(184,150,62,0.03)" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+      <div class="hero-bg-text">GREEN</div>
+      <div class="hero-rule"></div>
+      <div class="hero-issue">Issue Nº 01 · 2026</div>
+      <div class="hero-content">
+        <div class="hero-kicker">
+          <div class="hero-kicker-line"></div>
+          <span>The Definitive Thailand Cannabis Guide</span>
+        </div>
+        <h1 class="hero-h1">
+          <span class="hero-h1-line"><span>The</span></span>
+          <span class="hero-h1-line"><span>Green</span></span>
+          <span class="hero-h1-line"><span>Guide</span></span>
+        </h1>
+      </div>
+      <div class="hero-bottom reveal">
+        <div class="hero-stat">
+          <div class="hero-stat-n"><sup>+</sup>500</div>
+          <div class="hero-stat-l">Dispensaries Mapped</div>
+        </div>
+        <div class="hero-desc">
+          Southeast Asia's most comprehensive cannabis dispensary guide — from Bangkok luxury lounges to island beach shacks. Every shop verified, every review honest.
+        </div>
+        <div class="hero-cta-wrap">
+          <button class="hero-cta" onclick="go('shops')">
+            Browse Directory <span class="hero-cta-arrow">→</span>
+          </button>
+        </div>
+      </div>
+      <div class="scroll-ind">
+        <div class="scroll-ind-track"><div class="scroll-ind-thumb"></div></div>
+        <span class="scroll-ind-label">Scroll</span>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <!-- CITIES STRIP -->
+    <section class="cities-strip">
+      <div class="strip-header reveal">
+        <div>
+          <div class="strip-label">Destinations</div>
+          <h2 class="strip-title">Where to<br><em>Go</em></h2>
+        </div>
+        <a href="#" class="strip-link" onclick="go('cities')">View all cities →</a>
+      </div>
+      <div class="city-mosaic reveal">
+        <div class="mosaic-cell c-bkk hero-cell" onclick="go('shops','Bangkok')">
+          <div class="mosaic-bg"></div>
+          <div class="mosaic-vignette"></div>
+          <div class="mosaic-deco">01</div>
+          <div class="mosaic-body">
+            <span class="mosaic-tag">Capital · Most Vibrant</span>
+            <div class="mosaic-name">Bangkok</div>
+            <div class="mosaic-count">180+ dispensaries</div>
+          </div>
+        </div>
+        <div class="mosaic-cell c-cnx" onclick="go('shops','Chiang Mai')">
+          <div class="mosaic-bg"></div>
+          <div class="mosaic-vignette"></div>
+          <div class="mosaic-deco">02</div>
+          <div class="mosaic-body">
+            <div class="mosaic-name">Chiang Mai</div>
+            <div class="mosaic-count">65+ dispensaries</div>
+          </div>
+        </div>
+        <div class="mosaic-cell c-phu" onclick="go('shops','Phuket')">
+          <div class="mosaic-bg"></div>
+          <div class="mosaic-vignette"></div>
+          <div class="mosaic-deco">03</div>
+          <div class="mosaic-body">
+            <div class="mosaic-name">Phuket</div>
+            <div class="mosaic-count">90+ dispensaries</div>
+          </div>
+        </div>
+        <div class="mosaic-cell c-pat" onclick="go('shops','Pattaya')">
+          <div class="mosaic-bg"></div>
+          <div class="mosaic-vignette"></div>
+          <div class="mosaic-deco">04</div>
+          <div class="mosaic-body">
+            <div class="mosaic-name">Pattaya</div>
+            <div class="mosaic-count">55+ dispensaries</div>
+          </div>
+        </div>
+        <div class="mosaic-cell c-koh" onclick="go('shops','Koh Samui')">
+          <div class="mosaic-bg"></div>
+          <div class="mosaic-vignette"></div>
+          <div class="mosaic-deco">05</div>
+          <div class="mosaic-body">
+            <div class="mosaic-name">Koh Samui</div>
+            <div class="mosaic-count">40+ dispensaries</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto">
+      <div class="reveal">
+        <div class="manifesto-label">Our Mission</div>
+        <div class="manifesto-side-num">01</div>
+      </div>
+      <div class="manifesto-body reveal reveal-2">
+        <p class="manifesto-quote">"In 2022, Thailand handed travellers the keys to <strong>Asia's first legal cannabis destination.</strong> We built the map."</p>
+        <p class="manifesto-text">Every shop in our directory has been visited by a member of our Bangkok-based editorial team. We don't accept payment for placement. We don't fake reviews. We document the scene as it truly is — the gems, the overhyped, and the hidden treasures only locals know about.</p>
+        <div class="manifesto-pills">
+          <span class="pill">Editorial Independence</span>
+          <span class="pill">Verified Reviews</span>
+          <span class="pill">Updated Monthly</span>
+          <span class="pill">For Adults 18+</span>
+          <span class="pill">No Sponsored Listings</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER + FOOTER -->
+    <div class="nl reveal">
+      <div>
+        <div class="nl-left-label">Stay Informed</div>
+        <h3 class="nl-title">New shops.<br>Every <em>month.</em></h3>
+        <p class="nl-sub">Exclusive reviews, opening alerts and insider travel tips — curated by our Bangkok team and delivered once a month. No spam, ever.</p>
+      </div>
+      <div>
+        <form class="nl-form" onsubmit="nlSubmit(this);return false">
+          <input class="nl-in" type="text" placeholder="Your name">
+          <input class="nl-in" type="email" placeholder="your@email.com">
+          <button class="nl-submit">Subscribe <span class="nl-submit-a">→</span></button>
+          <span class="nl-note">For adults 18+ only · Unsubscribe anytime</span>
+        </form>
+      </div>
+    </div>
+    <footer>
+      <div class="f-logo">Thai<em>Smoke</em> Guide</div>
+      <ul class="f-links"><li><a href="#">About</a></li><li><a href="#">Advertise</a></li><li><a href="#">Contact</a></li><li><a href="#">Terms</a></li><li><a href="#">Privacy</a></li></ul>
+      <div class="f-copy">© 2026 ThaiSmoke Guide · Adults 18+ only</div>
+    </footer>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       ② CITIES
+       ═══════════════════════════════════════════ -->
+  <div id="cities" class="pane">
+    <div class="page-hero reveal">
+      <div>
+        <div class="strip-label">All Destinations</div>
+        <h1 class="page-hero-title">The<br><em>Cities</em></h1>
+      </div>
+      <div class="page-hero-right">
+        <p class="page-hero-desc">Eight cities. Five hundred dispensaries. One honest guide to cannabis travel across the Kingdom of Thailand — from the electric capital to the remotest island coves.</p>
+        <div class="region-filters" id="regionFilters">
+          <button class="rf-btn on" onclick="filterRegion('all',this)">All Regions</button>
+          <button class="rf-btn" onclick="filterRegion('central',this)">Central</button>
+          <button class="rf-btn" onclick="filterRegion('north',this)">North</button>
+          <button class="rf-btn" onclick="filterRegion('east',this)">East Coast</button>
+          <button class="rf-btn" onclick="filterRegion('south',this)">South &amp; Islands</button>
+        </div>
+      </div>
+    </div>
+    <div class="cities-editorial" id="citiesEditorial"></div>
+    <footer>
+      <div class="f-logo">Thai<em>Smoke</em> Guide</div>
+      <ul class="f-links"><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul>
+      <div class="f-copy">© 2026 ThaiSmoke Guide</div>
+    </footer>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       ③ DIRECTORY
+       ═══════════════════════════════════════════ -->
+  <div id="shops" class="pane">
+    <div class="page-hero reveal">
+      <div>
+        <div class="strip-label">Verified Directory</div>
+        <h1 class="page-hero-title">The<br><em>Shops</em></h1>
+      </div>
+      <div class="page-hero-right">
+        <p class="page-hero-desc">Every listing visited in person by our editors. Ranked by overall experience — not by who paid us, because no one does. Updated monthly with new openings.</p>
+      </div>
+    </div>
+    <div class="shops-controls-bar">
+      <input class="s-input" type="text" id="shopQ" placeholder="Search by name or city…" oninput="renderShops()">
+      <select class="s-select" id="shopCity" onchange="renderShops()">
+        <option value="">All Cities</option>
+        <option>Bangkok</option><option>Chiang Mai</option><option>Phuket</option>
+        <option>Pattaya</option><option>Koh Phangan</option><option>Koh Samui</option><option>Pai</option>
+      </select>
+      <select class="s-select" id="shopType" onchange="renderShops()">
+        <option value="">All Types</option>
+        <option>Premium</option><option>Budget</option><option>Organic</option>
+        <option>Lounge</option><option>Beach</option><option>Wellness</option>
+      </select>
+      <span class="s-count" id="shopCount"></span>
+    </div>
+    <div class="shops-table">
+      <div class="shops-table-head">
+        <span class="th">№</span>
+        <span class="th">Shop &amp; Location</span>
+        <span class="th">Type</span>
+        <span class="th">Tags</span>
+        <span class="th">Rating</span>
+      </div>
+      <div id="shopsBody"></div>
+    </div>
+    <footer>
+      <div class="f-logo">Thai<em>Smoke</em> Guide</div>
+      <ul class="f-links"><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul>
+      <div class="f-copy">© 2026 ThaiSmoke Guide</div>
+    </footer>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       ④ TIPS
+       ═══════════════════════════════════════════ -->
+  <div id="tips" class="pane">
+    <div class="page-hero reveal">
+      <div>
+        <div class="strip-label">Traveler's Guide</div>
+        <h1 class="page-hero-title">Before<br>You <em>Go</em></h1>
+      </div>
+      <div class="page-hero-right">
+        <p class="page-hero-desc">The essential knowledge every cannabis traveler needs before landing in Thailand. Curated by our team and reviewed by local legal experts.</p>
+      </div>
+    </div>
+    <div class="tips-grid reveal">
+      <div class="tip-cell"><div class="tip-cell-num">01</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">🪪</div><div class="tip-cell-title">Documentation & Age</div><div class="tip-cell-body">Always carry your <strong>passport</strong>. Every licensed dispensary requires age verification. Anyone under <strong>18 years old</strong> is legally prohibited from entering or purchasing.</div></div>
+      <div class="tip-cell"><div class="tip-cell-num">02</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">🏠</div><div class="tip-cell-title">Where to Consume</div><div class="tip-cell-body">Consumption is only permitted in <strong>licensed lounges</strong> and private accommodations. Temples, parks, schools and public transport are strictly off-limits.</div></div>
+      <div class="tip-cell"><div class="tip-cell-num">03</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">✈️</div><div class="tip-cell-title">Export is a Serious Crime</div><div class="tip-cell-body">Leaving Thailand with any cannabis product is <strong>absolutely prohibited</strong>. Penalties range from substantial fines to life imprisonment at every border.</div></div>
+      <div class="tip-cell"><div class="tip-cell-num">04</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">🔬</div><div class="tip-cell-title">Buy Smart, Buy Safe</div><div class="tip-cell-body">Always request <strong>lab-tested certificates</strong> showing THC/CBD percentages. Avoid street sellers entirely — their products bypass the legal chain.</div></div>
+      <div class="tip-cell"><div class="tip-cell-num">05</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">🙏</div><div class="tip-cell-title">Shop Etiquette</div><div class="tip-cell-body">Thai service culture values patience and respect. Don't rush consultations — budtenders are knowledgeable. Tipping 20–50 THB is appreciated.</div></div>
+      <div class="tip-cell"><div class="tip-cell-num">06</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">🚗</div><div class="tip-cell-title">Driving Under Influence</div><div class="tip-cell-body">Driving after cannabis consumption is <strong>illegal</strong> and treated the same as drink driving. Use Grab, Bolt or a tuk-tuk.</div></div>
+      <div class="tip-cell"><div class="tip-cell-num">07</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">💴</div><div class="tip-cell-title">Payment & Prices</div><div class="tip-cell-body"><strong>Thai Baht cash</strong> is the standard. Premium shops accept cards. Haggling is inappropriate at reputable establishments.</div></div>
+      <div class="tip-cell"><div class="tip-cell-num">08</div><div class="tip-cell-bar"></div><div class="tip-cell-icon">🌱</div><div class="tip-cell-title">First-Timer Advice</div><div class="tip-cell-body">Thai cultivars and humid heat <strong>amplify effects</strong>. Start with strains under 15% THC, eat beforehand, stay hydrated and avoid mixing with alcohol.</div></div>
+    </div>
+    <div class="legal-strip">
+      <div class="legal-strip-title">⚠ Important Legal Notice</div>
+      <div class="legal-strip-body">This guide is for informational purposes for adults 18+ only. Thai cannabis legislation evolves — always verify current laws before traveling. ThaiSmoke Guide is not liable for any legal consequences.</div>
+    </div>
+    <div class="price-section">
+      <div class="price-intro reveal">
+        <div class="strip-label">Market Rates</div>
+        <h2 class="strip-title">What to <em>Expect</em><br>to Pay</h2>
+      </div>
+      <div class="currency-bar reveal">
+        <span class="currency-bar-label">Convert to:</span>
+        <div class="currency-btn-group">
+          <button class="cur-btn on" onclick="setCurrency('USD','$',this)">USD $</button>
+          <button class="cur-btn" onclick="setCurrency('EUR','€',this)">EUR €</button>
+          <button class="cur-btn" onclick="setCurrency('GBP','£',this)">GBP £</button>
+          <button class="cur-btn" onclick="setCurrency('AUD','A$',this)">AUD A$</button>
+          <button class="cur-btn" onclick="setCurrency('BRL','R$',this)">BRL R$</button>
+        </div>
+        <span class="currency-rate-label" id="curRateLabel">Loading rate…</span>
+      </div>
+      <table class="pt" id="priceTable">
+        <thead><tr><th>Product</th><th>Price (THB)</th><th id="ptCurHead">Approx. USD</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="pt-name">Standard Flower (1g)</td><td class="pt-price">100–250 ฿</td><td class="pt-usd" data-low="100" data-high="250">$3–7</td><td>Entry-level quality, most common tier</td></tr>
+          <tr><td class="pt-name">Premium Flower (1g)</td><td class="pt-price">250–500 ฿</td><td class="pt-usd" data-low="250" data-high="500">$7–14</td><td>Lab-tested, branded Thai cultivars</td></tr>
+          <tr><td class="pt-name">Exotic / Import (1g)</td><td class="pt-price">500–900 ฿</td><td class="pt-usd" data-low="500" data-high="900">$14–26</td><td>US/EU genetics, boutique stores only</td></tr>
+          <tr><td class="pt-name">Pre-roll (single)</td><td class="pt-price">80–200 ฿</td><td class="pt-usd" data-low="80" data-high="200">$2–6</td><td>Typically 0.5–1g, filter or filterless</td></tr>
+          <tr><td class="pt-name">Edibles (single dose)</td><td class="pt-price">150–350 ฿</td><td class="pt-usd" data-low="150" data-high="350">$4–10</td><td>Gummies, chocolate, infused beverages</td></tr>
+          <tr><td class="pt-name">CBD Oil (10ml)</td><td class="pt-price">400–1200 ฿</td><td class="pt-usd" data-low="400" data-high="1200">$11–35</td><td>Widely available, no age restriction</td></tr>
+          <tr><td class="pt-name">Vape Cartridge (0.5g)</td><td class="pt-price">300–700 ฿</td><td class="pt-usd" data-low="300" data-high="700">$9–20</td><td>Verify lab seal and authenticity</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <footer>
+      <div class="f-logo">Thai<em>Smoke</em> Guide</div>
+      <ul class="f-links"><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul>
+      <div class="f-copy">© 2026 ThaiSmoke Guide</div>
+    </footer>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       ⑤ JOURNAL / BLOG
+       ═══════════════════════════════════════════ -->
+  <div id="blog" class="pane">
+    <div class="page-hero reveal">
+      <div>
+        <div class="strip-label">Stories &amp; Guides</div>
+        <h1 class="page-hero-title">The<br><em>Journal</em></h1>
+      </div>
+      <div class="page-hero-right">
+        <p class="page-hero-desc">Long-form reporting, in-depth city guides, strain reviews and the occasional manifesto — written by people who actually live the scene they cover.</p>
+      </div>
+    </div>
+    <div class="blog-featured-wrap reveal">
+      <div class="blog-feat-visual">
+        <div class="blog-feat-visual-bg"></div>
+        <div class="blog-feat-visual-text">No.1</div>
+      </div>
+      <div class="blog-feat-body">
+        <div class="blog-feat-cat">Cover Story</div>
+        <h2 class="blog-feat-title">The 10 Best Dispensaries in Bangkok Right Now</h2>
+        <p class="blog-feat-excerpt">We spent three weeks visiting over 40 shops across Sukhumvit, Silom, Khao San and Ari. This is our definitive ranking.</p>
+        <button class="hero-cta" style="margin-bottom:28px">Read Story <span class="hero-cta-arrow">→</span></button>
+        <div class="blog-feat-meta">By Editorial Team · April 2025 · 12 min read</div>
+      </div>
+    </div>
+    <div class="blog-cards" id="blogCards"></div>
+    <footer>
+      <div class="f-logo">Thai<em>Smoke</em> Guide</div>
+      <ul class="f-links"><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul>
+      <div class="f-copy">© 2026 ThaiSmoke Guide</div>
+    </footer>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       ⑥ STRAINS
+       ═══════════════════════════════════════════ -->
+  <div id="strains" class="pane">
+    <div class="page-hero reveal">
+      <div>
+        <div class="strip-label">Genetics &amp; Varieties</div>
+        <h1 class="page-hero-title">The<br><em>Strains</em></h1>
+      </div>
+      <div class="page-hero-right">
+        <p class="page-hero-desc">From legendary Thai landrace genetics to imported US cultivars — a curated reference guide to what you'll actually find in Thai dispensaries.</p>
+        <button class="sfq-trigger-btn" onclick="openStrainQuiz()">
+          <span class="sfq-trigger-icon">&#9670;</span>
+          Strain Finder Quiz
+        </button>
+      </div>
+    </div>
+    
+<!-- Strain Finder Quiz -->
+<div class="sfq-overlay" id="sfqOverlay" onclick="closeStrainQuiz()"></div>
+<div class="sfq" id="sfqPanel">
+  <div class="sfq-header">
+    <div class="sfq-title">Strain Finder</div>
+    <button class="sfq-close" onclick="closeStrainQuiz()">&#10005;</button>
+  </div>
+  <div id="sfqBody"></div>
+</div>
+<!-- Strain Search Bar -->
+<div class="strain-search-bar">
+  <input class="strain-s-input" type="text" placeholder="Search strains&#8230;" oninput="filterStrains(this.value)">
+  <div class="stf-btns">
+    <button class="stf-btn active" onclick="setStrainType('all',this)">All</button>
+    <button class="stf-btn" onclick="setStrainType('sativa',this)">Sativa</button>
+    <button class="stf-btn" onclick="setStrainType('indica',this)">Indica</button>
+    <button class="stf-btn" onclick="setStrainType('hybrid',this)">Hybrid</button>
+  </div>
+</div>
+<div class="strains-grid" id="strainsGrid"></div>
+    <footer>
+      <div class="f-logo">Thai<em>Smoke</em> Guide</div>
+      <ul class="f-links"><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul>
+      <div class="f-copy">© 2026 ThaiSmoke Guide</div>
+    </footer>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       ⑦ MAP
+       ═══════════════════════════════════════════ -->
+  <div id="map-page" class="pane">
+    <div class="map-panel">
+      <div class="map-panel-head">
+        <div class="map-panel-title">Interactive Map</div>
+        <input class="map-s" type="text" id="mapQ" placeholder="Search dispensaries…" oninput="filterMapEntries()">
+      </div>
+      <div class="map-city-row" id="mapCityRow"></div>
+      <div class="map-list" id="mapList"></div>
+    </div>
+    <div class="map-view" id="mapView">
+      <div class="map-svg-wrap">
+        <svg viewBox="0 0 500 650" fill="none" id="mapSvg">
+          <!-- Thailand silhouette -->
+          <path d="M175 70C195 52 235 48 260 58C285 68 305 84 315 104C330 128 325 148 335 168C350 192 365 202 370 226C375 250 360 264 365 288C370 312 390 326 394 350C399 378 380 397 375 420C370 440 360 454 350 473C340 492 326 502 321 521C316 541 322 556 312 570C298 589 274 594 255 589C241 584 232 570 222 556C213 537 218 523 208 508C199 489 185 484 176 470C162 451 162 432 157 413C152 392 143 380 143 356C143 332 153 318 148 294C143 270 129 261 127 237C124 211 134 194 139 170C144 151 137 136 141 115C145 98 160 86 175 70Z" fill="rgba(74,103,65,0.12)" stroke="rgba(82,183,136,0.3)" stroke-width="1.2"/>
+          <text x="250" y="178" font-family="Playfair Display" font-size="10" fill="rgba(200,191,176,0.35)" text-anchor="middle" font-style="italic">Chiang Mai</text>
+          <text x="262" y="352" font-family="Playfair Display" font-size="10" fill="rgba(200,191,176,0.45)" text-anchor="middle" font-style="italic">Bangkok</text>
+          <text x="322" y="420" font-family="Playfair Display" font-size="9" fill="rgba(200,191,176,0.3)" text-anchor="middle" font-style="italic">Pattaya</text>
+          <text x="175" y="490" font-family="Playfair Display" font-size="9" fill="rgba(200,191,176,0.3)" text-anchor="middle" font-style="italic">Hua Hin</text>
+          <text x="175" y="540" font-family="Playfair Display" font-size="9" fill="rgba(200,191,176,0.3)" text-anchor="middle" font-style="italic">Koh Samui</text>
+          <text x="190" y="595" font-family="Playfair Display" font-size="9" fill="rgba(200,191,176,0.3)" text-anchor="middle" font-style="italic">Phuket</text>
+          <g id="mapPins"></g>
+        </svg>
+      </div>
+      <div class="map-legend-box">
+        <div class="mlb-title">Legend</div>
+        <div class="mlb-row"><div class="mlb-dot" style="background:#B8963E"></div><div class="mlb-lbl">Premium</div></div>
+        <div class="mlb-row"><div class="mlb-dot" style="background:#52B788"></div><div class="mlb-lbl">Standard</div></div>
+        <div class="mlb-row"><div class="mlb-dot" style="background:#6AAED6"></div><div class="mlb-lbl">Island / Beach</div></div>
+      </div>
+      <div class="m-popup" id="mPopup">
+        <div class="m-popup-name" id="ppN"></div>
+        <div class="m-popup-city" id="ppC"></div>
+        <div class="m-popup-rat" id="ppR"></div>
+        <div class="m-popup-tags" id="ppT"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       DETAIL SLIDE-OVER DRAWER
+       ═══════════════════════════════════════════ -->
+  <div id="detailOverlay" onclick="closeDetail()"></div>
+  <div id="detailDrawer">
+    <div class="d-close">
+      <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-right:auto">Detail View</span>
+      <button class="d-close-btn" onclick="closeDetail()">✕ Close</button>
+    </div>
+    <div id="detailContent"></div>
+  </div>
+
+
+  <!-- SCRIPTS — data first, then app logic -->
+  <script>
+/* ═══════════════════════════════════════════
+   THAI SMOKE — DATA LAYER
+   All content arrays for the SPA
+   ═══════════════════════════════════════════ */
+
+/* ─── CITIES ─── */
+const CITIES = [
+  {
+    id:'bkk', name:'Bangkok', region:'central', shops:180, badge:'Capital',
+    areas:'Sukhumvit · Silom · Khao San · Ari',
+    img:'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=800&q=80&fit=crop',
+    desc:'The beating heart of Thai cannabis culture. 30% of all national dispensaries concentrated in one electric city.'
+  },
+  {
+    id:'cnx', name:'Chiang Mai', region:'north', shops:65, badge:null,
+    areas:'Nimman · Old City · Santitham',
+    img:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=800&q=80&fit=crop',
+    desc:"Northern Thailand's cultural capital. The hub for organically grown highland strains from Doi Inthanon and Chiang Rai."
+  },
+  {
+    id:'hkt', name:'Phuket', region:'south', shops:90, badge:'Trending',
+    areas:'Patong · Kata · Phuket Town',
+    img:'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=800&q=80&fit=crop',
+    desc:"Thailand's most visited island has evolved into a serious cannabis destination. Excellent range across all budgets."
+  },
+  {
+    id:'pat', name:'Pattaya', region:'east', shops:55, badge:null,
+    areas:'Beach Road · Naklua · Jomtien',
+    img:'https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=800&q=80&fit=crop',
+    desc:"A city in transition. A new wave of upscale dispensaries is quietly transforming Pattaya's cannabis reputation."
+  },
+  {
+    id:'koh', name:'Koh Samui', region:'south', shops:40, badge:null,
+    areas:'Chaweng · Lamai · Bophut',
+    img:'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=800&q=80&fit=crop',
+    desc:"Thailand's second-largest island balances five-star resorts with a growing, sophisticated dispensary scene."
+  },
+  {
+    id:'kop', name:'Koh Phangan', region:'south', shops:35, badge:'Island Vibes',
+    areas:'Haad Rin · Srithanu · Thong Sala',
+    img:'https://images.unsplash.com/photo-1504214208698-ea1916a2195a?w=800&q=80&fit=crop',
+    desc:'The Full Moon Party island. Festival culture runs deep here, but the year-round shop scene is quietly excellent.'
+  },
+  {
+    id:'pai', name:'Pai', region:'north', shops:18, badge:null,
+    areas:'Walking Street · Town Centre',
+    img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80&fit=crop',
+    desc:'The hippie heartland of the north. A handful of legendary cafés offering rare single-origin Thai genetics.'
+  },
+  {
+    id:'hhn', name:'Hua Hin', region:'central', shops:22, badge:null,
+    areas:'Night Market · Hua Hin Beach',
+    img:'https://images.unsplash.com/photo-1570197571499-166b36435e9f?w=800&q=80&fit=crop',
+    desc:'The royal beach resort. A small, curated selection of upscale dispensaries serving a sophisticated domestic crowd.'
+  }
+];
+
+/* ─── SHOPS ─── */
+const SHOPS = [
+  { rank:1,  name:'Mary Jane Bangkok',    city:'Bangkok',     area:'Sukhumvit Soi 11',  desc:'The most sophisticated lounge in the capital. Premium selection and terpene-focused consultations. Private rooms available for curated sessions.',                                    tags:['Premium','Lounge','Delivery'],        type:'Premium',  rating:4.9, reviews:1240, featured:true,  hours:'12:00–00:00',     price:'฿฿฿' },
+  { rank:2,  name:'Elephant Cannabis',     city:'Chiang Mai',  area:'Nimman Rd',          desc:"Northern Thailand's top address for organically cultivated local highland strains. Owner-run with deep knowledge of local genetics.",                                                    tags:['Organic','Local','Educational'],      type:'Organic',  rating:4.8, reviews:876,  featured:false, hours:'10:00–22:00',     price:'฿฿' },
+  { rank:3,  name:'Island High Patong',    city:'Phuket',      area:'Bangla Rd, Patong',  desc:'Beach dispensary with Andaman sea views. The quintessential Phuket cannabis experience. Signature cocktails pair perfectly with their curated flower menu.',                            tags:['Beach','Cocktails','Late Night'],      type:'Beach',    rating:4.7, reviews:654,  featured:false, hours:'14:00–02:00',     price:'฿฿' },
+  { rank:4,  name:'Green Monkey',          city:'Bangkok',     area:'Khao San Rd',        desc:'The Khao San classic. Affordable, multilingual, and the widest beginner-friendly selection in the city. Best for first-timers.',                                                         tags:['Budget','Tourist-Friendly','Multi-lang'], type:'Budget', rating:4.6, reviews:2100, featured:false, hours:'10:00–24:00',     price:'฿' },
+  { rank:5,  name:'Full Moon Dispensary',   city:'Koh Phangan', area:'Haad Rin',           desc:'Island legend tied to the Full Moon Party scene. Seasonal limited editions and an unmatched atmosphere on party nights.',                                                               tags:['Festival','Limited Ed.','Beach'],      type:'Beach',    rating:4.8, reviews:543,  featured:true,  hours:'12:00–04:00',     price:'฿฿' },
+  { rank:6,  name:'The Dispensary BKK',     city:'Bangkok',     area:'Silom',              desc:'Pharmaceutical concept meets nightlife. Specialist wellness consultations and CBD-focused appointments in the heart of Silom.',                                                          tags:['Wellness','CBD','Consultation'],       type:'Wellness', rating:4.7, reviews:389,  featured:false, hours:'11:00–23:00',     price:'฿฿฿' },
+  { rank:7,  name:'Doi Kham',              city:'Chiang Mai',  area:'Old City',           desc:'Champions sustainable Thai-grown genetics. Essential for anyone interested in local cultivar heritage. Lab reports on site.',                                                             tags:['Organic','Heritage','Local'],          type:'Organic',  rating:4.7, reviews:310,  featured:false, hours:'10:00–21:00',     price:'฿฿' },
+  { rank:8,  name:'Coconut Collective',    city:'Koh Samui',   area:'Chaweng Beach',      desc:'Open-air lounge steps from the beach. Curated beach-friendly strains and sun-soaked terraces. Happy hour 16:00–18:00.',                                                                  tags:['Beach','Lounge','Happy Hour'],         type:'Beach',    rating:4.6, reviews:480,  featured:false, hours:'11:00–23:00',     price:'฿฿' },
+  { rank:9,  name:'Sukhumvit Greens',      city:'Bangkok',     area:'Sukhumvit Soi 4',    desc:'Sleek tech-forward dispensary. Digital menus, online pre-order and fast-lane service for expats and business travellers.',                                                               tags:['Premium','Tech','Online Order'],       type:'Premium',  rating:4.5, reviews:720,  featured:false, hours:'10:00–22:00',     price:'฿฿฿' },
+  { rank:10, name:'Pai Valley Herb',       city:'Pai',         area:'Walking Street',     desc:"The most loved shop in Pai. Owner-grown single-origin Thai strains you won't find anywhere else in the country.",                                                                        tags:['Local','Single-Origin','Boutique'],    type:'Organic',  rating:4.9, reviews:195,  featured:false, hours:'11:00–22:00',     price:'฿' },
+  { rank:11, name:'Pattaya Highline',      city:'Pattaya',     area:'Beach Rd',           desc:'Rooftop dispensary with Gulf of Thailand views. Evening sessions with live music and infused cocktails from 19:00.',                                                                     tags:['Premium','Rooftop','Live Music'],      type:'Premium',  rating:4.6, reviews:301,  featured:false, hours:'15:00–01:00',     price:'฿฿฿' },
+  { rank:12, name:'Samui Wellness Co.',    city:'Koh Samui',   area:'Bophut',             desc:'Holistic centre integrating cannabis into yoga retreats, spa treatments and mindfulness sessions. Booking required.',                                                                    tags:['Wellness','Spa','CBD','Yoga'],         type:'Wellness', rating:4.8, reviews:222,  featured:false, hours:'09:00–20:00',     price:'฿฿฿' },
+  { rank:13, name:'Nimman Social',         city:'Chiang Mai',  area:'Nimman Haeminda',    desc:'Hip café-dispensary hybrid in the heart of Nimman. Art exhibitions, specialty coffee and a tight curation of highland strains.',                                                          tags:['Café','Art','Local'],                  type:'Organic',  rating:4.7, reviews:418,  featured:false, hours:'09:00–22:00',     price:'฿฿' },
+  { rank:14, name:'Ari Green Room',        city:'Bangkok',     area:'Ari BTS',            desc:"Neighbourhood dispensary beloved by Bangkok's expat community. Consistent quality, bilingual staff and a calming lounge area.",                                                          tags:['Expat-Friendly','Lounge','Consistent'],type:'Premium',  rating:4.6, reviews:567,  featured:false, hours:'12:00–23:00',     price:'฿฿' },
+  { rank:15, name:'Andaman High',          city:'Phuket',      area:'Phuket Town',        desc:'Far from the tourist strip, this local favourite in Phuket Town serves an entirely different clientele. Authentic and affordable.',                                                       tags:['Local','Authentic','Budget'],          type:'Budget',   rating:4.7, reviews:289,  featured:false, hours:'10:00–22:00',     price:'฿' },
+  { rank:16, name:'Koh Tao Roots',         city:'Koh Phangan', area:'Srithanu',           desc:'In the wellness village of Srithanu, this mindful dispensary pairs CBD-forward selections with breathwork and sound healing.',                                                           tags:['Wellness','CBD','Mindful','Yoga'],     type:'Wellness', rating:4.8, reviews:176,  featured:false, hours:'09:00–21:00',     price:'฿฿' },
+  { rank:17, name:'The Hua Hin Club',      city:'Hua Hin',     area:'Hua Hin Beach',      desc:"Thailand's most discreet upscale dispensary, serving the royal resort town crowd. Appointment recommended.",                                                                             tags:['Premium','Exclusive','Private'],       type:'Premium',  rating:4.9, reviews:98,   featured:false, hours:'By appointment', price:'฿฿฿' },
+  { rank:18, name:'Pai River Leaf',        city:'Pai',         area:'Town Centre',        desc:'River-view terrace, hammocks and the best range of northern Thai genetics outside of Chiang Mai. Chill vibes only.',                                                                     tags:['View','Chill','Local','Organic'],       type:'Organic',  rating:4.8, reviews:143,  featured:false, hours:'11:00–22:00',     price:'฿' },
+  { rank:19, name:'Sathorn Social Club',   city:'Bangkok',     area:'Sathorn',            desc:"Bangkok's most business-casual dispensary. Discrete entrance, corporate-friendly atmosphere and express service.",                                                                        tags:['Discrete','Express','Premium'],        type:'Premium',  rating:4.5, reviews:312,  featured:false, hours:'11:00–22:00',     price:'฿฿฿' },
+  { rank:20, name:'Full Spectrum Pattaya', city:'Pattaya',     area:'Jomtien',            desc:'Budget-friendly dispensary on the quieter Jomtien Beach strip. Best value pre-rolls in the east coast.',                                                                                 tags:['Budget','Edibles','Pre-rolls'],         type:'Budget',   rating:4.4, reviews:387,  featured:false, hours:'10:00–23:00',     price:'฿' }
+];
+
+/* ─── STRAINS ─── */
+const STRAINS = [
+  {
+    name:'Thai Stick', type:'sativa', origin:'Chiang Rai, Thailand', thc:18, cbd:0.4,
+    img:'img/strains/thai-stick.png',
+    desc:'The legendary Thai landrace that took the world by storm in the 70s. Returned to legal cultivation after decades. Long, cerebral sativa high with citrus and spice notes.',
+    effects:['Euphoric','Creative','Energetic','Focus'],
+    aroma:['Citrus','Spice','Lemon','Pine'],
+    flavor:['Citrus','Herbal','Spice','Sweet'],
+    terpenes:[{name:'Limonene',pct:85},{name:'Myrcene',pct:60},{name:'Pinene',pct:55},{name:'Ocimene',pct:40}],
+    bestFor:'Morning creativity sessions, hiking, social gatherings and artistic work.',
+    level:2,
+    notes:'A truly rare find. When you encounter authentic Thai Stick genetics, buy. These are a living piece of cannabis history.'
+  },
+  {
+    name:'Bangkok Haze', type:'sativa', origin:'Bangkok, Thailand', thc:21, cbd:0.2,
+    img:'img/strains/bangkok-haze.png',
+    desc:'A modern Thai cultivar developed by a Sukhumvit boutique collective. Tropical mango aroma and an intensely energetic effect profile.',
+    effects:['Euphoric','Talkative','Uplifting','Giggly'],
+    aroma:['Mango','Tropical','Sweet','Citrus'],
+    flavor:['Mango','Pineapple','Citrus','Floral'],
+    terpenes:[{name:'Terpinolene',pct:80},{name:'Limonene',pct:70},{name:'Caryophyllene',pct:45},{name:'Linalool',pct:30}],
+    bestFor:'Social events, beach days, creative projects and afternoon sessions.',
+    level:3,
+    notes:'Higher THC than many Thai landraces. The tropical climate of Bangkok produces uniquely intense terpene expression.'
+  },
+  {
+    name:'Doi Inthanon OG', type:'hybrid', origin:'Chiang Mai Highlands', thc:22, cbd:1.1,
+    img:'img/strains/doi-inthanon-og.png',
+    desc:"Named after Thailand's highest peak. A hybrid born from Thai landraces crossed with OG Kush genetics. Balanced head-and-body high.",
+    effects:['Relaxed','Happy','Creative','Hungry'],
+    aroma:['Earth','Pine','Wood','Kushy'],
+    flavor:['Wood','Earth','Spice','Floral'],
+    terpenes:[{name:'Myrcene',pct:75},{name:'Caryophyllene',pct:65},{name:'Pinene',pct:60},{name:'Humulene',pct:45}],
+    bestFor:'Evening relaxation, social dinners, creative work with calm focus.',
+    level:3,
+    notes:'The perfect introduction to Thai highlands genetics combined with a familiar OG backbone.'
+  },
+  {
+    name:'Phuket Purple', type:'indica', origin:'Phuket, Thailand', thc:19, cbd:0.8,
+    img:'img/strains/phuket-purple.png',
+    desc:"Distinctly purple phenotype, unique to coastal cultivation in southern Thailand's humid climate. Deep body relaxation with earthy, floral notes.",
+    effects:['Sleepy','Relaxed','Body High','Calm'],
+    aroma:['Earth','Floral','Grape','Lavender'],
+    flavor:['Berry','Floral','Earth','Sweet'],
+    terpenes:[{name:'Linalool',pct:80},{name:'Myrcene',pct:75},{name:'Caryophyllene',pct:50},{name:'Terpineol',pct:35}],
+    bestFor:'Evening wind-down, sleep aid, beach sunsets and stress relief.',
+    level:2,
+    notes:'The purple colouration comes from anthocyanins triggered by coastal temperature swings. Visual as well as potent.'
+  },
+  {
+    name:'Island Kush', type:'indica', origin:'Koh Samui, Thailand', thc:20, cbd:1.4,
+    img:'img/strains/island-kush.png',
+    desc:'Developed on Koh Samui, this indica-dominant hybrid thrives in island humidity. Rich, pine-and-earth terpene profile. Excellent for sleep.',
+    effects:['Sleepy','Pain Relief','Relaxed','Hungry'],
+    aroma:['Pine','Earth','Woody','Diesel'],
+    flavor:['Pine','Earth','Gas','Sweet'],
+    terpenes:[{name:'Myrcene',pct:90},{name:'Pinene',pct:65},{name:'Caryophyllene',pct:55},{name:'Ocimene',pct:25}],
+    bestFor:'Nighttime use, tension relief, insomnia and deep physical recovery.',
+    level:2,
+    notes:'High CBD ratio for an indica makes this exceptionally therapeutic. Ideal for cannabis-naive travellers.'
+  },
+  {
+    name:'Green Elephant', type:'hybrid', origin:'Chiang Mai, Thailand', thc:17, cbd:2.2,
+    img:'img/strains/green-elephant.png',
+    desc:'Lower-THC hybrid with elevated CBD — the approachable choice for first-timers and wellness seekers. Soft, floral high with minimal anxiety.',
+    effects:['Calm','Balanced','Mild','Wellness'],
+    aroma:['Floral','Herbal','Fresh','Green'],
+    flavor:['Floral','Green Tea','Mild','Herbal'],
+    terpenes:[{name:'Linalool',pct:70},{name:'Terpineol',pct:60},{name:'Myrcene',pct:50},{name:'Pinene',pct:45}],
+    bestFor:'First-timers, daytime wellness, meditation and those sensitive to THC.',
+    level:1,
+    notes:'Our top recommendation for cannabis newcomers. The 2.2% CBD provides meaningful modulation.'
+  },
+  {
+    name:'Gorilla Glue #4', type:'hybrid', origin:'USA (imported)', thc:26, cbd:0.1,
+    img:'img/strains/gg4.png',
+    desc:'One of the most requested US imports at Bangkok premium shops. Extremely potent resin-coated buds. Not for beginners.',
+    effects:['Powerful','Couch-lock','Relaxed','Hungry'],
+    aroma:['Diesel','Pine','Chemical','Earth'],
+    flavor:['Diesel','Chocolate','Coffee','Earth'],
+    terpenes:[{name:'Caryophyllene',pct:85},{name:'Myrcene',pct:80},{name:'Limonene',pct:60},{name:'Humulene',pct:55}],
+    bestFor:'Experienced consumers only. Evening use, pain management and appetite stimulation.',
+    level:5,
+    notes:"26% THC in Thailand's humid climate hits harder than the lab report suggests. Not a strain to experiment with in public."
+  },
+  {
+    name:'Blue Dream', type:'sativa', origin:'California, USA (imported)', thc:21, cbd:0.2,
+    img:'img/strains/blue-dream.png',
+    desc:'The most widely available US import across Thai dispensaries. Consistent, approachable high with a blueberry aroma profile.',
+    effects:['Euphoric','Creative','Uplifting','Relaxed'],
+    aroma:['Blueberry','Sweet','Berry','Vanilla'],
+    flavor:['Blueberry','Sweet','Floral','Vanilla'],
+    terpenes:[{name:'Myrcene',pct:70},{name:'Caryophyllene',pct:55},{name:'Pinene',pct:50},{name:'Linalool',pct:40}],
+    bestFor:'All-day use, social activities, light creative work and casual exploration.',
+    level:2,
+    notes:'The consistency of Blue Dream across different cultivation environments is remarkable. A reliable standard.'
+  },
+  {
+    name:'Wedding Cake', type:'indica', origin:'USA (imported)', thc:24, cbd:0.3,
+    img:'img/strains/wedding-cake.png',
+    desc:'Rich vanilla and earthy flavor from a legendary US cross. Available at select Bangkok and Phuket premium shops.',
+    effects:['Euphoric','Relaxed','Happy','Body High'],
+    aroma:['Vanilla','Sweet','Earth','Pepper'],
+    flavor:['Vanilla','Sweet','Tangy','Earth'],
+    terpenes:[{name:'Caryophyllene',pct:80},{name:'Limonene',pct:65},{name:'Myrcene',pct:60},{name:'Linalool',pct:35}],
+    bestFor:'Evening relaxation, romantic settings, appetite stimulation and stress relief.',
+    level:4,
+    notes:'The "cake" family of strains consistently outperforms its THC percentage in terms of perceived potency.'
+  },
+  {
+    name:'Sour Diesel', type:'sativa', origin:'New York, USA (imported)', thc:22, cbd:0.2,
+    img:'img/strains/sour-diesel.png',
+    desc:'Classic fuel-forward diesel aroma. Fast-acting and long-lasting cerebral stimulation. A staple of any Bangkok premium dispensary.',
+    effects:['Energetic','Focus','Uplifting','Creative'],
+    aroma:['Diesel','Fuel','Citrus','Skunk'],
+    flavor:['Diesel','Lemon','Earth','Herbal'],
+    terpenes:[{name:'Terpinolene',pct:75},{name:'Limonene',pct:70},{name:'Myrcene',pct:55},{name:'Caryophyllene',pct:45}],
+    bestFor:'Daytime focus, long work sessions, gym motivation and outdoor activities.',
+    level:3,
+    notes:"The diesel aroma is polarising — either you love it or you don't. If you do, Sour Diesel is among the most functional sativas."
+  },
+  {
+    name:'Pai Valley Landrace', type:'sativa', origin:'Pai, Northern Thailand', thc:14, cbd:0.6,
+    img:'img/strains/pai-valley.png',
+    desc:"Rare single-origin Thai genetic, grown by one family in Pai's mountain valleys for three generations. Low THC by modern standards but authentic.",
+    effects:['Authentic','Gentle','Historic','Herbal'],
+    aroma:['Herbal','Spice','Earth','Incense'],
+    flavor:['Herbal','Spice','Subtle','Earth'],
+    terpenes:[{name:'Ocimene',pct:70},{name:'Terpinolene',pct:65},{name:'Myrcene',pct:40},{name:'Pinene',pct:35}],
+    bestFor:'Cultural appreciation, sensitive consumers, daytime exploration.',
+    level:1,
+    notes:"This is living cannabis heritage. The 14% THC is lower than most shop offerings but the effect profile is unlike anything you've tried."
+  },
+  {
+    name:'CBD Temple', type:'hybrid', origin:'Chiang Mai, Thailand', thc:1, cbd:18,
+    img:'img/strains/cbd-temple.png',
+    desc:'Near-zero THC, high CBD variety developed for wellness tourism. No psychoactive effect — pure body relief.',
+    effects:['No High','Wellness','Anti-anxiety','Pain Relief'],
+    aroma:['Floral','Herbal','Chamomile','Earth'],
+    flavor:['Herbal','Mild','Floral','Subtle'],
+    terpenes:[{name:'Linalool',pct:80},{name:'Pinene',pct:60},{name:'Myrcene',pct:50},{name:'Terpineol',pct:45}],
+    bestFor:'Anxiety management, chronic pain, anti-inflammation, non-intoxicating wellness.',
+    level:0,
+    notes:'Not for recreational use. This is a therapeutic product. The 18% CBD is among the highest available in Thai dispensaries.'
+  }
+];
+
+/* ─── BLOG ─── */
+const BLOG = [
+  { cat:'City Guide',    title:'The Perfect 48 Hours in Chiang Mai for Cannabis Tourists',    excerpt:'From morning market sessions to midnight mountain revelry — a complete itinerary for your northern escape.',               date:'March 2025', read:'8 min' },
+  { cat:'Strain Review',  title:'Thai Stick is Back: The Legendary Strain Returns',            excerpt:'Decades after vanishing from international markets, authentic Thai Stick genetics are making a stunning comeback.',         date:'March 2025', read:'6 min' },
+  { cat:'Legal Update',   title:"Thailand's Cannabis Laws in 2025: What's Changed",            excerpt:'A plain-language breakdown of the latest regulatory developments every traveler and expat needs to know.',                  date:'February 2025', read:'5 min' },
+  { cat:'Island Guide',   title:'Koh Phangan Beyond the Full Moon Party',                      excerpt:'The island has far more to offer than one wild night per month. Our guide to the quieter north coast scene.',               date:'February 2025', read:'7 min' },
+  { cat:'Buying Guide',   title:'How to Read a Thai Lab Certificate',                          excerpt:"Lab reports are your best protection. Here's exactly what to look for before handing over your baht.",                      date:'January 2025', read:'4 min' }
+];
+
+/* ─── MAP PINS ─── */
+const MAP_PINS = [
+  { name:'Mary Jane Bangkok',   city:'Bangkok',     x:262, y:340, premium:true,  rating:'4.9', tags:['Premium','Lounge'] },
+  { name:'The Dispensary BKK',   city:'Bangkok',     x:255, y:355, premium:true,  rating:'4.7', tags:['Wellness'] },
+  { name:'Green Monkey',         city:'Bangkok',     x:270, y:348, premium:false, rating:'4.6', tags:['Budget'] },
+  { name:'Elephant Cannabis',    city:'Chiang Mai',  x:218, y:178, premium:false, rating:'4.8', tags:['Organic'] },
+  { name:'Doi Kham',             city:'Chiang Mai',  x:228, y:186, premium:false, rating:'4.7', tags:['Organic'] },
+  { name:'Island High Patong',   city:'Phuket',      x:176, y:580, premium:false, rating:'4.7', tags:['Beach'] },
+  { name:'Pattaya Highline',     city:'Pattaya',     x:322, y:414, premium:true,  rating:'4.6', tags:['Premium'] },
+  { name:'Full Moon Dispensary',  city:'Koh Phangan', x:208, y:526, premium:false, rating:'4.8', tags:['Beach'] },
+  { name:'Coconut Collective',   city:'Koh Samui',   x:218, y:540, premium:false, rating:'4.6', tags:['Beach'] },
+  { name:'Pai Valley Herb',      city:'Pai',         x:186, y:152, premium:false, rating:'4.9', tags:['Organic'] }
+];
+
+</script>
+  <script>
+/* ═══════════════════════════════════════════
+   THAI SMOKE — APPLICATION LOGIC
+   Router, renders, drawer, effects
+   ═══════════════════════════════════════════ */
+
+
+/* ─── SMOKE LOADER (Canvas — volumetric rewrite) ─── */
+(function () {
+  const canvas = document.getElementById('smokeCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, animId, noiseT = 0;
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* pseudo-noise: 3 octaves of sin/cos for organic turbulence */
+  function noise2(x, y, t) {
+    return (
+      Math.sin(x * 0.9 + t * 0.7)  * Math.cos(y * 0.6 - t * 0.4) * 0.5  +
+      Math.sin(x * 1.7 - t * 0.5)  * Math.sin(y * 1.3 + t * 0.3) * 0.3  +
+      Math.cos(x * 0.4 + t * 0.9)  * Math.cos(y * 2.1 - t * 0.2) * 0.2
+    );
+  }
+
+  /* 6 spawn columns spread across width */
+  const COLUMNS = [0.18, 0.30, 0.43, 0.57, 0.70, 0.82];
+
+  class Puff {
+    constructor(idx, delay) {
+      this.col   = idx % COLUMNS.length;
+      this.delay = delay;
+      this.seed  = Math.random() * 80;
+      this.warm  = Math.random() > 0.38;   // ~62% warm gold-grey, ~38% cool blue-grey
+      this.reset();
+      this.life = -delay;
+    }
+    reset() {
+      const cx  = W * COLUMNS[this.col];
+      this.x    = cx + (Math.random() - 0.5) * W * 0.08;
+      this.y    = H * 0.76 + (Math.random() - 0.5) * 18;
+      this.sz   = 28 + Math.random() * 55;          // start size
+      this.vx   = (Math.random() - 0.5) * 1.1;
+      this.vy   = -(0.9 + Math.random() * 1.6);     // upward
+      this.maxL = 110 + Math.random() * 140;
+      this.rot  = Math.random() * Math.PI * 2;
+      this.dRot = (Math.random() - 0.5) * 0.025;
+      this.life = 0;
+    }
+    update() {
+      if (this.life < 0) { this.life++; return; }
+      this.life++;
+      this.rot += this.dRot;
+      /* turbulent lateral drift using pseudo-noise */
+      const nx = noise2(this.x / 220, this.life / 70, noiseT + this.seed);
+      this.x  += this.vx + nx * 2.8;
+      this.y  += this.vy;
+      this.vy *= 0.994;                              /* decelerate gently */
+      this.sz += 1.5;                                /* puff expands */
+      if (this.life >= this.maxL) this.reset();
+    }
+    draw() {
+      if (this.life <= 0) return;
+      const p   = this.life / this.maxL;
+      /* bell-curve alpha — denser at mid-life */
+      const a   = Math.sin(p * Math.PI) * (this.warm ? 0.42 : 0.36);
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, this.sz);
+      if (this.warm) {
+        /* gold-amber smoke — matches site palette */
+        g.addColorStop(0,    `rgba(210,185,148,${a})`);
+        g.addColorStop(0.35, `rgba(175,150,115,${a * 0.65})`);
+        g.addColorStop(0.7,  `rgba(130,110,85, ${a * 0.25})`);
+      } else {
+        /* cool slate-blue smoke */
+        g.addColorStop(0,    `rgba(185,190,205,${a})`);
+        g.addColorStop(0.35, `rgba(145,150,165,${a * 0.55})`);
+        g.addColorStop(0.7,  `rgba(105,110,125,${a * 0.18})`);
+      }
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.sz, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* 90 puffs staggered — 15 per column */
+  const puffs = [];
+  for (let i = 0; i < 90; i++) puffs.push(new Puff(i, i * 1.8));
+
+  ctx.fillStyle = '#060605';
+  ctx.fillRect(0, 0, W, H);
+
+  let frame = 0;
+  function animate() {
+    animId = requestAnimationFrame(animate);
+    frame++;
+    noiseT += 0.007;
+    /* slow trail → smoke builds up densely before dissipating */
+    ctx.fillStyle = 'rgba(6,6,5,0.055)';
+    ctx.fillRect(0, 0, W, H);
+    puffs.forEach(p => { p.update(); p.draw(); });
+    if (frame === 38) document.getElementById('loaderBrand').classList.add('show');
+  }
+  animate();
+
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('out');
+    setTimeout(() => cancelAnimationFrame(animId), 1400);
+  }, 3400);
+})();
+
+/* ─── TICKER ─── */
+const TICK_ITEMS = [
+  'Bangkok', 'Chiang Mai', 'Phuket', 'Pattaya', 'Koh Samui',
+  'Koh Phangan', 'Pai', 'Hua Hin', 'Legal Since 2022',
+  '500+ Shops', 'Verified Reviews', 'Adults 18+ Only'
+];
+function buildTicker() {
+  const t = document.getElementById('tickerTrack');
+  const all = [...TICK_ITEMS, ...TICK_ITEMS, ...TICK_ITEMS, ...TICK_ITEMS];
+  const html = all.map(i => `<span class="ticker-item">${i} <span class="ticker-dot">·</span></span>`).join('');
+  t.innerHTML = html + html;
+}
+buildTicker();
+
+/* ─── NAV & ROUTING ─── */
+let _pendingCity = null;
+
+function go(id, cityFilter) {
+  event?.preventDefault();
+  if (cityFilter) _pendingCity = cityFilter;
+
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  const _pane = document.getElementById(id);
+  if (_pane) _pane.classList.add('on');
+
+  document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+  const el = document.getElementById('nl-' + id);
+  if (el) el.classList.add('active');
+
+  if (window._lenis) { window._lenis.scrollTo(0, { immediate: true }); }
+  else { window.scrollTo({ top: 0, behavior: 'instant' }); }
+
+  if (id === 'cities')   renderCities('all');
+  if (id === 'shops')    renderShops();
+  if (id === 'strains')  renderStrains();
+  if (id === 'blog')     renderBlog();
+  if (id === 'map-page') renderMap();
+}
+
+/* ─── CITIES ─── */
+function renderCities(region) {
+  const data = region === 'all' ? CITIES : CITIES.filter(c => c.region === region);
+  if (data.length === 0) {
+    document.getElementById('citiesEditorial').innerHTML = `<div class="ts-empty">
+      <div class="ts-empty-icon">🗺️</div>
+      <div class="ts-empty-title">No cities in this region yet</div>
+      <div class="ts-empty-sub">We're expanding our coverage. Check back soon.</div>
+    </div>`;
+    return;
+  }
+  document.getElementById('citiesEditorial').innerHTML = data.map((c, i) => `
+    <div class="city-row reveal" onclick="go('shops','${c.name}')" style="cursor:pointer">
+      <div class="city-row-num">${String(i + 1).padStart(2, '0')}</div>
+      <div class="city-row-thumb"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
+      <div class="city-row-body">
+        <div class="city-row-name">${c.name}</div>
+        <div class="city-row-sub">${c.areas}</div>
+      </div>
+      <div class="city-row-desc">${c.desc}</div>
+      <div class="city-row-meta">
+        <div class="city-row-shops">${c.shops}+</div>
+        <div class="city-row-region">${c.badge || c.region}</div>
+      </div>
+    </div>`).join('');
+  observeReveal();
+}
+
+function filterRegion(r, btn) {
+  document.querySelectorAll('.rf-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderCities(r);
+}
+
+/* ─── SHOPS ─── */
+function renderShops() {
+  if (_pendingCity) {
+    const sel = document.getElementById('shopCity');
+    if (sel) {
+      for (let o of sel.options) {
+        if (o.value === _pendingCity) { o.selected = true; break; }
+      }
+    }
+    _pendingCity = null;
+  }
+
+  const q = (document.getElementById('shopQ') || {}).value?.toLowerCase() || '';
+  const city = (document.getElementById('shopCity') || {}).value || '';
+  const type = (document.getElementById('shopType') || {}).value || '';
+
+  const list = SHOPS.filter(s => {
+    const mq = !q || s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q);
+    const mc = !city || s.city === city;
+    const mt = !type || s.type === type || s.tags.includes(type);
+    return mq && mc && mt;
+  });
+
+  const cnt = document.getElementById('shopCount');
+  if (cnt) cnt.textContent = `${list.length} of ${SHOPS.length} shops`;
+
+  const body = document.getElementById('shopsBody');
+  if (!body) return;
+  if (list.length === 0) {
+    body.innerHTML = `<div class="ts-empty">
+      <div class="ts-empty-icon">🔍</div>
+      <div class="ts-empty-title">No shops found</div>
+      <div class="ts-empty-sub">Try adjusting your search or filters to discover more dispensaries.</div>
+    </div>`;
+    return;
+  }
+  body.innerHTML = list.map(s => `
+    <div class="shop-row" onclick="showShopDetail('${s.name.replace(/'/g, "\\'")}')">
+      <div class="sr-num">${String(s.rank).padStart(2, '0')}</div>
+      <div class="sr-main">
+        <div class="sr-name">${s.name}</div>
+        <div class="sr-loc">📍 ${s.city} · ${s.area}</div>
+      </div>
+      <div class="sr-type">${s.type}</div>
+      <div class="sr-tags">${s.tags.map(t => `<span class="sr-tag">${t}</span>`).join('')}</div>
+      <div class="sr-rating">
+        ${s.rating}
+        <div class="sr-rating-sub">${s.reviews.toLocaleString()} reviews</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ─── BLOG ─── */
+function renderBlog() {
+  const g = document.getElementById('blogCards');
+  if (!g || g.innerHTML) return;
+  g.innerHTML = BLOG.map((p, i) => `
+    <div class="bc">
+      <div class="bc-num">${String(i + 2).padStart(2, '0')}</div>
+      <div class="bc-cat">${p.cat}</div>
+      <div class="bc-title">${p.title}</div>
+      <div class="bc-excerpt">${p.excerpt}</div>
+      <div class="bc-meta">${p.date} · ${p.read} read</div>
+    </div>`).join('');
+}
+
+/* ─── STRAINS ─── */
+let strainsBuilt = false;
+function renderStrains() {
+  if (strainsBuilt) return;
+  strainsBuilt = true;
+  const g = document.getElementById('strainsGrid');
+  if (!g) return;
+
+  g.innerHTML = STRAINS.map((s, i) => `
+    <div class="strain-card reveal" onclick="showStrainDetail(${i})">
+      <div class="sc-img">
+        ${s.img
+          ? `<img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+          : ''}
+        <div class="sc-img-fallback ${s.type}" style="${s.img ? 'display:none' : ''}">
+          <svg class="sc-img-leaf" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 5 C50 5 15 35 15 65 C15 82 31 95 50 95 C69 95 85 82 85 65 C85 35 50 5 50 5Z" fill="currentColor" opacity="0.4"/>
+            <line x1="50" y1="95" x2="50" y2="30" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="sc-img-overlay"></div>
+        <div class="sc-img-num">${String(i + 1).padStart(2, '0')}</div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-type ${s.type}">${s.type}</div>
+        <div class="sc-name">${s.name}</div>
+        <div class="sc-origin">📍 ${s.origin}</div>
+        <div class="sc-desc">${s.desc}</div>
+        <div class="sc-bars">
+          <div class="sc-bar-row">
+            <div class="sc-bar-label">THC</div>
+            <div class="sc-bar-track"><div class="sc-bar-fill thc" style="width:0" data-w="${Math.min(s.thc / 35 * 100, 100).toFixed(1)}%"></div></div>
+            <div class="sc-bar-val">${s.thc}%</div>
+          </div>
+          <div class="sc-bar-row">
+            <div class="sc-bar-label">CBD</div>
+            <div class="sc-bar-track"><div class="sc-bar-fill cbd" style="width:0" data-w="${Math.min(s.cbd / 10 * 100, 100).toFixed(1)}%"></div></div>
+            <div class="sc-bar-val">${s.cbd}%</div>
+          </div>
+        </div>
+        <div class="sc-effects">${s.effects.map(e => `<span class="sc-eff">${e}</span>`).join('')}</div>
+        <div style="margin-top:10px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--dim);opacity:0.7">Tap for full profile →</div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.sc-bar-fill').forEach(bar => {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { bar.style.width = bar.dataset.w; obs.disconnect(); }
+      });
+    }, { threshold: 0.3 });
+    obs.observe(bar);
+  });
+  observeReveal();
+}
+
+/* ─── STRAIN DETAIL DRAWER ─── */
+function showStrainDetail(idx) {
+  const s = STRAINS[idx];
+  const levelDots = Array.from({ length: 5 }, (_, i) =>
+    `<div class="d-level-dot ${i < s.level ? 'on' : ''}"></div>`
+  ).join('');
+  const levelLabel = ['No Effect', 'Beginner', 'Moderate', 'Intermediate', 'Experienced', 'Expert Only'][s.level] || 'Moderate';
+
+  document.getElementById('detailContent').innerHTML = `
+    ${s.img
+      ? `<img class="d-hero-img" src="${s.img}" alt="${s.name}" onerror="this.style.display='none'">`
+      : `<div class="d-hero-img-fallback ${s.type}">${s.name.charAt(0)}</div>`}
+    <div class="d-body">
+      <span class="d-badge ${s.type}">${s.type}</span>
+      <div class="d-title">${s.name}</div>
+      <div class="d-origin">📍 ${s.origin}</div>
+      <div class="d-desc">${s.desc}</div>
+
+      <div class="d-stats">
+        <div class="d-stat"><div class="d-stat-n">${s.thc}%</div><div class="d-stat-l">THC</div></div>
+        <div class="d-stat"><div class="d-stat-n">${s.cbd}%</div><div class="d-stat-l">CBD</div></div>
+        <div class="d-stat"><div class="d-stat-n">${s.effects.length}</div><div class="d-stat-l">Effects</div></div>
+      </div>
+
+      <div class="d-section-label">Experience Level</div>
+      <div class="d-level">${levelDots}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:2px;margin-bottom:28px;text-transform:uppercase">${levelLabel}</div>
+
+      <div class="d-section-label">THC / CBD</div>
+      <div class="d-bars">
+        <div class="d-bar-row">
+          <div class="d-bar-label">THC</div>
+          <div class="d-bar-track"><div class="d-bar-fill thc" style="width:0" data-w="${Math.min(s.thc / 35 * 100, 100).toFixed(1)}%"></div></div>
+          <div class="d-bar-val">${s.thc}%</div>
+        </div>
+        <div class="d-bar-row">
+          <div class="d-bar-label">CBD</div>
+          <div class="d-bar-track"><div class="d-bar-fill cbd" style="width:0" data-w="${Math.min(s.cbd / 10 * 100, 100).toFixed(1)}%"></div></div>
+          <div class="d-bar-val">${s.cbd}%</div>
+        </div>
+      </div>
+
+      <div class="d-section-label">Effects</div>
+      <div class="d-pills">${s.effects.map(e => `<span class="d-pill effect">${e}</span>`).join('')}</div>
+
+      <div class="d-section-label">Aroma Profile</div>
+      <div class="d-pills">${s.aroma.map(a => `<span class="d-pill aroma">🌿 ${a}</span>`).join('')}</div>
+
+      <div class="d-section-label">Flavor Notes</div>
+      <div class="d-pills">${s.flavor.map(f => `<span class="d-pill flavor">✦ ${f}</span>`).join('')}</div>
+
+      <div class="d-section-label">Terpene Profile</div>
+      <div class="d-terps">
+        ${s.terpenes.map(t => `
+          <div class="d-terp-row">
+            <div class="d-terp-name">${t.name}</div>
+            <div class="d-terp-bar"><div class="d-terp-fill" style="width:0" data-w="${t.pct}%"></div></div>
+            <div class="d-terp-pct">${t.pct}%</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="d-section-label">Best For</div>
+      <div class="d-best-for">
+        <div class="d-best-for-label">Recommended Use</div>
+        <div class="d-best-for-text">${s.bestFor}</div>
+      </div>
+
+      <div class="d-section-label">Editor's Note</div>
+      <div class="d-desc" style="border-color:rgba(184,150,62,0.3)">${s.notes}</div>
+
+      <button class="d-cta" onclick="go('shops')">Find In Directory <span>→</span></button>
+    </div>`;
+
+  openDrawer();
+
+  setTimeout(() => {
+    document.querySelectorAll('#detailContent .d-bar-fill, #detailContent .d-terp-fill').forEach(bar => {
+      bar.style.width = bar.dataset.w || bar.style.width;
+    });
+  }, 100);
+}
+
+/* ─── SHOP DETAIL DRAWER ─── */
+function showShopDetail(shopName) {
+  const s = SHOPS.find(x => x.name === shopName);
+  if (!s) return;
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="d-hero-img-fallback shop" style="height:240px">${s.name.charAt(0)}</div>
+    <div class="d-body">
+      <span class="d-badge shop">${s.type}</span>
+      <div class="d-title">${s.name}</div>
+      <div class="d-origin">📍 ${s.city} · ${s.area}</div>
+      <div class="d-desc">${s.desc}</div>
+
+      <div class="d-stats">
+        <div class="d-stat"><div class="d-stat-n">${s.rating}</div><div class="d-stat-l">Rating</div></div>
+        <div class="d-stat"><div class="d-stat-n">${s.reviews.toLocaleString()}</div><div class="d-stat-l">Reviews</div></div>
+        <div class="d-stat"><div class="d-stat-n">${s.price}</div><div class="d-stat-l">Price</div></div>
+      </div>
+
+      <div class="d-section-label">Tags</div>
+      <div class="d-tags">${s.tags.map(t => `<span class="d-tag">${t}</span>`).join('')}</div>
+
+      <div class="d-section-label">Hours</div>
+      <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--fog);letter-spacing:1px;margin-bottom:28px">🕐 ${s.hours || 'Check with shop'}</div>
+
+      <div class="d-section-label">In the Area</div>
+      <div class="d-best-for">
+        <div class="d-best-for-label">What to know</div>
+        <div class="d-best-for-text">Located in ${s.area}, ${s.city}. ${s.featured ? '⭐ Featured listing — visited and verified by our editorial team.' : 'Verified listing in our directory.'}</div>
+      </div>
+
+      <button class="d-cta" onclick="go('map-page')">View on Map <span>→</span></button>
+    </div>`;
+
+  openDrawer();
+}
+
+/* ─── DRAWER CONTROLS ─── */
+function openDrawer() {
+  document.getElementById('detailOverlay').classList.add('open');
+  document.getElementById('detailDrawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('open');
+  document.getElementById('detailDrawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDetail();
+});
+
+/* ─── MAP ─── */
+let mapBuilt = false;
+function renderMap() {
+  if (mapBuilt) return;
+  mapBuilt = true;
+
+  const cities = ['All', ...new Set(MAP_PINS.map(p => p.city))];
+  document.getElementById('mapCityRow').innerHTML = cities.map((c, i) =>
+    `<button class="mcb ${i === 0 ? 'on' : ''}" onclick="filterMapCity('${c}',this)">${c}</button>`
+  ).join('');
+
+  buildPins(MAP_PINS);
+  buildMapList(MAP_PINS);
+}
+
+function buildPins(list) {
+  document.getElementById('mapPins').innerHTML = list.map((p, i) => {
+    const col = p.premium ? '#B8963E' : (p.city.includes('Koh') || p.city === 'Phuket') ? '#6aaed6' : '#52B788';
+    return `<g class="m-pin" onmouseenter="showMPopup(${MAP_PINS.indexOf(p)},event)" onmouseleave="hideMPopup()" onclick="selPin(${MAP_PINS.indexOf(p)})">
+      <circle class="m-pulse" cx="${p.x}" cy="${p.y}" r="7" fill="${col}" opacity="0.15"/>
+      <circle cx="${p.x}" cy="${p.y}" r="7" fill="${col}" opacity="0.85"/>
+      <circle cx="${p.x}" cy="${p.y}" r="2.5" fill="rgba(6,12,8,0.8)"/>
+    </g>`;
+  }).join('');
+}
+
+function buildMapList(list) {
+  document.getElementById('mapList').innerHTML = list.map((p, i) => `
+    <div class="map-entry" onclick="selPin(${MAP_PINS.indexOf(p)})">
+      <div class="map-entry-name">${p.name}</div>
+      <div class="map-entry-meta">
+        <span class="map-entry-city">📍 ${p.city}</span>
+        <span class="map-entry-rat">${p.rating} ★</span>
+      </div>
+    </div>`).join('');
+}
+
+function showMPopup(i, evt) {
+  const p = MAP_PINS[i];
+  document.getElementById('ppN').textContent = p.name;
+  document.getElementById('ppC').textContent = '📍 ' + p.city;
+  document.getElementById('ppR').textContent = p.rating + ' ★';
+  document.getElementById('ppT').innerHTML = p.tags.map(t => `<span class="m-popup-tag">${t}</span>`).join('');
+
+  const view = document.getElementById('mapView').getBoundingClientRect();
+  const svg = document.getElementById('mapSvg');
+  const pt = svg.createSVGPoint();
+  pt.x = p.x; pt.y = p.y;
+  const sc = pt.matrixTransform(svg.getScreenCTM());
+  const pop = document.getElementById('mPopup');
+  pop.style.left = Math.min(sc.x - view.left + 14, view.width - 240) + 'px';
+  pop.style.top = Math.max(sc.y - view.top - 130, 10) + 'px';
+  pop.classList.add('show');
+}
+
+function hideMPopup() {
+  document.getElementById('mPopup').classList.remove('show');
+}
+
+function selPin(i) {
+  document.querySelectorAll('.map-entry').forEach((e, idx) =>
+    e.classList.toggle('sel', idx === i)
+  );
+}
+
+function filterMapCity(city, btn) {
+  document.querySelectorAll('.mcb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const list = city === 'All' ? MAP_PINS : MAP_PINS.filter(p => p.city === city);
+  buildMapList(list);
+  buildPins(list);
+}
+
+function filterMapEntries() {
+  const q = document.getElementById('mapQ').value.toLowerCase();
+  const list = q
+    ? MAP_PINS.filter(p => p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q))
+    : MAP_PINS;
+  buildMapList(list);
+}
+
+/* ─── CURRENCY CONVERTER (frankfurter.app — free, no API key) ─── */
+let _rates = {};
+let _curSym = '$';
+let _curCode = 'USD';
+
+(function fetchRates() {
+  fetch('https://api.frankfurter.app/latest?base=THB')
+    .then(r => r.json())
+    .then(data => {
+      _rates = data.rates;
+      updatePriceTable();
+      const label = document.getElementById('curRateLabel');
+      if (label) label.textContent = data.rates[_curCode] != null ? '1 ฿ = ' + data.rates[_curCode].toFixed(4) + ' ' + _curCode : '';
+    })
+    .catch(() => {
+      const label = document.getElementById('curRateLabel');
+      if (label) label.textContent = 'Live rate unavailable';
+    });
+})();
+
+function setCurrency(code, sym, btn) {
+  _curCode = code;
+  _curSym = sym;
+  document.querySelectorAll('.cur-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const head = document.getElementById('ptCurHead');
+  if (head) head.textContent = 'Approx. ' + code;
+  updatePriceTable();
+  const label = document.getElementById('curRateLabel');
+  if (label && _rates[code]) label.textContent = '1 ฿ = ' + _rates[code].toFixed(4) + ' ' + code;
+}
+
+function updatePriceTable() {
+  const rate = _rates[_curCode];
+  if (!rate) return;
+  document.querySelectorAll('.pt-usd').forEach(cell => {
+    const lo = parseInt(cell.dataset.low);
+    const hi = parseInt(cell.dataset.high);
+    if (isNaN(lo) || isNaN(hi)) return;
+    const loC = (lo * rate).toFixed(lo * rate < 10 ? 1 : 0);
+    const hiC = (hi * rate).toFixed(hi * rate < 10 ? 1 : 0);
+    cell.textContent = _curSym + loC + '–' + _curSym + hiC;
+  });
+}
+
+/* ─── NEWSLETTER ─── */
+function nlSubmit(form) {
+  const email = form.querySelector('[type=email]').value;
+  if (!email || !email.includes('@')) return;
+  form.innerHTML = `
+    <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--paper);margin-bottom:8px">
+      You're in. <em style="color:var(--gold)">Welcome.</em>
+    </div>
+    <p style="font-size:13px;color:var(--dim);font-weight:300;font-family:'DM Mono',monospace;letter-spacing:1px">
+      First edition lands in your inbox next month.
+    </p>`;
+}
+
+/* ─── SCROLL REVEAL ─── */
+function observeReveal() {
+  const els = document.querySelectorAll('.reveal:not(.visible)');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => io.observe(el));
+}
+observeReveal();
+document.addEventListener('DOMContentLoaded', observeReveal);
+
+/* ─── NAVBAR SCROLL ─── */
+const _nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  _nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* ═══════════════════════════════════════════
+   ADVANCED ANIMATIONS
+   ═══════════════════════════════════════════ */
+
+/* ambient particles removed — 18 infinite GPU animations eliminated */
+
+/* ─── GSAP HERO ANIMATION (after loader) ─── */
+setTimeout(() => {
+  if (typeof gsap === 'undefined') return;
+
+  /* Staggered hero title lines */
+  gsap.from('.hero-h1-line span', {
+    y: 80,
+    opacity: 0,
+    duration: 1.1,
+    stagger: 0.14,
+    ease: 'power4.out',
+    clearProps: 'all',
+  });
+
+  /* Hero kicker + bottom content */
+  gsap.from(['.hero-kicker', '.hero-rule', '.hero-issue'], {
+    opacity: 0, y: 20, duration: 0.9, stagger: 0.1, ease: 'power3.out',
+  });
+
+  /* ─── GSAP COUNTERS ─── */
+  document.querySelectorAll('.hero-stat-n').forEach(el => {
+    const text  = el.textContent.trim();
+    const match = text.match(/(\d+)/);
+    if (!match) return;
+    const target = parseInt(match[1]);
+    const supEl  = el.querySelector('sup');
+    const supHTML = supEl ? supEl.outerHTML : '';
+    const obj = { val: 0 };
+    const obs = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      gsap.to(obj, {
+        val: target, duration: 2, ease: 'power2.out',
+        onUpdate() {
+          el.innerHTML = Math.round(obj.val) + (supEl ? supHTML : '');
+        }
+      });
+    }, { threshold: 0.5 });
+    obs.observe(el);
+  });
+
+}, 3500);
+
+/* ─── MAGNETIC BUTTON HOVER (rAF throttled) ─── */
+let _mmRaf = false;
+document.addEventListener('mousemove', e => {
+  if (_mmRaf) return;
+  _mmRaf = true;
+  requestAnimationFrame(() => {
+    const btn = e.target.closest('.hero-cta, .nav-cta, .d-cta');
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100) + '%');
+      btn.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100) + '%');
+    }
+    _mmRaf = false;
+  });
+});
+
+/* ─── PARALLAX HERO BACKGROUND TEXT ─── */
+(function initParallax() {
+  const bgText = document.querySelector('.hero-bg-text');
+  if (!bgText) return;
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const scrollY = window.scrollY;
+        if (scrollY < window.innerHeight) {
+          bgText.style.transform = `translate(-50%, ${-50 + scrollY * 0.03}%) rotate(${-12 + scrollY * 0.008}deg) scale(${1 + scrollY * 0.0002})`;
+        }
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+
+/* ─── LENIS SMOOTH SCROLL ─── */
+(function initLenis() {
+  if (typeof Lenis === 'undefined') return;
+  const lenis = new Lenis({
+    duration: 1.25,
+    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+  });
+  function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  /* expose so go() can use lenis.scrollTo(0) */
+  window._lenis = lenis;
+})();
+
+/* ─── IMAGE TILT ON STRAIN CARDS ─── */
+document.addEventListener('mousemove', e => {
+  const cards = document.querySelectorAll('.strain-card:hover .sc-img img');
+  cards.forEach(img => {
+    const rect = img.closest('.strain-card').getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    img.style.transform = `scale(1.08) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
+  });
+});
+
+/* Reset tilt on mouse leave */
+document.addEventListener('mouseover', e => {
+  if (!e.target.closest('.strain-card')) {
+    document.querySelectorAll('.sc-img img').forEach(img => {
+      img.style.transform = '';
+    });
+  }
+});
+
+
+</script>
+
+
+<script>
+
+// ══════════════════════════════════════════════════════════
+//  NEW FEATURES: Quiz · Filter · Toast · Favs · Scroll-top
+// ══════════════════════════════════════════════════════════
+
+/* STRAIN FINDER QUIZ */
+var _sfqStep = 0, _sfqAnswers = {};
+var _sfqQ = [
+  { id:'exp',  q:'What is your experience level?',
+    opts:[{l:'Beginner — first time or rarely',v:'low'},{l:'Intermediate — occasional user',v:'mid'},{l:'Experienced — regular user',v:'high'}] },
+  { id:'goal', q:'What effect are you looking for?',
+    opts:[{l:'Relax & unwind',v:'relax'},{l:'Creative & social energy',v:'energy'},{l:'Focus & productivity',v:'focus'},{l:'Sleep & pain relief',v:'sleep'}] },
+  { id:'time', q:'When are you planning to use it?',
+    opts:[{l:'Morning',v:'morning'},{l:'Afternoon',v:'afternoon'},{l:'Evening / social',v:'evening'},{l:'Night',v:'night'}] }
+];
+var _sfqR = {
+  relax:  { name:'OG Kush',          desc:'Indica-dominant with earthy pine notes. Deep relaxation without heavy sedation.' },
+  energy: { name:'Durban Poison',    desc:'Pure sativa — uplifting, energetic, great for creative sessions.' },
+  focus:  { name:'Super Lemon Haze', desc:'Zesty citrus sativa with a sharp, clear-headed high for daytime focus.' },
+  sleep:  { name:'Granddaddy Purple',desc:'Heavy indica with berry flavors — excellent for insomnia and night pain relief.' }
+};
+function openStrainQuiz(){
+  _sfqStep=0; _sfqAnswers={};
+  document.getElementById('sfqOverlay').classList.add('open');
+  document.getElementById('sfqPanel').classList.add('open');
+  _sfqRender();
+}
+function closeStrainQuiz(){
+  document.getElementById('sfqOverlay').classList.remove('open');
+  document.getElementById('sfqPanel').classList.remove('open');
+}
+function _sfqRender(){
+  var q=_sfqQ[_sfqStep];
+  var back=_sfqStep>0?'<button class="sfq-back" onclick="_sfqBack()">&#8592; Back<\/button>':'';
+  var opts=q.opts.map(function(o){
+    return '<button class="sfq-opt" onclick="_sfqAnswer(\''+o.v+'\')">'+o.l+'<\/button>';
+  }).join('');
+  document.getElementById('sfqBody').innerHTML=back+'<div class="sfq-q">'+q.q+'<\/div><div class="sfq-opts">'+opts+'<\/div>';
+}
+function _sfqAnswer(v){
+  _sfqAnswers[_sfqQ[_sfqStep].id]=v; _sfqStep++;
+  if(_sfqStep>=_sfqQ.length){_sfqShowResult();}else{_sfqRender();}
+}
+function _sfqBack(){if(_sfqStep>0){_sfqStep--;_sfqRender();}}
+function _sfqShowResult(){
+  var r=_sfqR[_sfqAnswers.goal]||_sfqR.relax;
+  document.getElementById('sfqBody').innerHTML=
+    '<div class="sfq-result">'+
+    '<div class="sfq-result-label">'+r.name+'<\/div>'+
+    '<div class="sfq-result-desc">'+r.desc+'<\/div>'+
+    '<button class="sfq-cta" onclick="closeStrainQuiz()">Find This Strain<\/button>'+
+    '<br><br><button class="sfq-back" onclick="openStrainQuiz()">&#8635; Restart<\/button>'+
+    '<\/div>';
+}
+
+/* STRAIN FILTER */
+var _sfType='all', _sfText='';
+function filterStrains(text){
+  _sfText=(text||'').toLowerCase().trim();
+  _sfApply();
+}
+function setStrainType(type,btn){
+  _sfType=type;
+  document.querySelectorAll('.stf-btn').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  _sfApply();
+}
+function _sfApply(){
+  var visible=0;
+  document.querySelectorAll('.strain-card').forEach(function(card){
+    var nameEl=card.querySelector('.sc-name,.sc-type,.sc-desc');
+    var text=(nameEl?nameEl.closest('.strain-card').textContent:'').toLowerCase();
+    var typeEl=card.querySelector('.sc-type');
+    var type=(typeEl?typeEl.textContent.trim():'').toLowerCase();
+    var okText=!_sfText||text.includes(_sfText);
+    var okType=_sfType==='all'||type===_sfType;
+    var show=okText&&okType;
+    card.style.display=show?'':'none';
+    if(show)visible++;
+  });
+  // Empty state
+  var grid=document.getElementById('strainsGrid');
+  if(!grid)return;
+  var existing=grid.querySelector('.ts-empty');
+  if(visible===0){
+    if(!existing){
+      var el=document.createElement('div');
+      el.className='ts-empty';
+      el.innerHTML='<div class="ts-empty-icon">🌿</div><div class="ts-empty-title">No strains match</div><div class="ts-empty-sub">Try a different search term or remove the type filter.</div>';
+      grid.appendChild(el);
+    }
+  } else {
+    if(existing)existing.remove();
+  }
+}
+
+/* TOAST */
+function showToast(msg,dur){
+  var t=document.getElementById('ts-toast');
+  if(!t)return;
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid=setTimeout(function(){t.classList.remove('show');},dur||2800);
+}
+
+/* FAVORITES */
+var _favs=[];
+try{_favs=JSON.parse(localStorage.getItem('ts_favs')||'[]');}catch(e){}
+function toggleFav(id,btn){
+  var i=_favs.indexOf(id);
+  if(i===-1){_favs.push(id);showToast('Added to favourites');if(btn)btn.classList.add('active');}
+  else{_favs.splice(i,1);showToast('Removed from favourites');if(btn)btn.classList.remove('active');}
+  try{localStorage.setItem('ts_favs',JSON.stringify(_favs));}catch(e){}
+}
+
+/* SCROLL TOP + INIT */
+document.addEventListener('DOMContentLoaded',function(){
+  var btn=document.createElement('button');
+  btn.id='scroll-top'; btn.innerHTML='&#8593;'; btn.setAttribute('aria-label','Back to top');
+  btn.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+  document.body.appendChild(btn);
+  window.addEventListener('scroll',function(){btn.classList.toggle('visible',window.scrollY>400);},{passive:true});
+});
+
+</script>
+<script src="js/premium.js"></script>
+<div id="ts-toast"></div>
+</body>
+</html>

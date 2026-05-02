@@ -1,0 +1,105 @@
+/* ════════════════════════════════════════════════
+   ThaiSmoke — Premium Refinements
+   Complementa GSAP + Lenis existentes. Não conflita.
+   ════════════════════════════════════════════════ */
+
+/* ─── Gold scroll progress bar ─── */
+#px-ts-bar {
+  position: fixed; top: 0; left: 0;
+  height: 2px; width: 0%;
+  background: linear-gradient(90deg, var(--thai-red, #A51931), var(--gold, #B8963E), var(--gold2, #D4AF5A));
+  z-index: 9999; pointer-events: none;
+  transition: width 80ms linear;
+}
+
+/* ─── Section editorial numbers (JS adds .px-ts-num + data-num) ─── */
+.px-ts-num {
+  position: relative;
+}
+.px-ts-num::before {
+  content: attr(data-num);
+  position: absolute; top: 0; right: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(88px, 13vw, 180px);
+  font-weight: 700; line-height: 1;
+  color: rgba(184, 150, 62, 0.045);
+  letter-spacing: -6px;
+  pointer-events: none; user-select: none;
+  z-index: 0;
+}
+
+/* ─── Gold divider draw (targets existing .section-divider or similar) ─── */
+.px-ts-line {
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.px-ts-line.px-drawn { transform: scaleX(1); }
+
+/* ─── Enhanced card border on hover (complements existing translateY) ─── */
+.strain-card,
+.shop-card,
+.city-card {
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1),
+              box-shadow 0.4s ease,
+              border-color 0.3s ease !important;
+}
+.strain-card:hover,
+.shop-card:hover,
+.city-card:hover {
+  border-color: rgba(184, 150, 62, 0.4) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+              0 0 0 1px rgba(184, 150, 62, 0.15) !important;
+}
+
+/* ─── Gold shimmer on nav CTA (complements magnetic glow) ─── */
+.nav-cta,
+.hero-cta,
+[class*="btn-primary"],
+[class*="btn-gold"] {
+  position: relative;
+  overflow: hidden;
+}
+.nav-cta::before,
+.hero-cta::before,
+[class*="btn-primary"]::before,
+[class*="btn-gold"]::before {
+  content: '';
+  position: absolute; top: 0; left: -120%;
+  width: 55%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,0.22), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none; z-index: 1;
+}
+.nav-cta:hover::before,
+.hero-cta:hover::before,
+[class*="btn-primary"]:hover::before,
+[class*="btn-gold"]:hover::before {
+  animation: px-ts-shimmer 0.55s ease forwards;
+}
+@keyframes px-ts-shimmer {
+  to { left: 165%; }
+}
+
+/* ─── Drawer / detail panel: smoother entrance ─── */
+[class*="drawer"],
+[class*="detail-panel"],
+[class*="slide-over"] {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.3s ease !important;
+}
+
+/* ─── Ambient: subtle gold vignette at page bottom ─── */
+body::after {
+  content: '';
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(to top, rgba(184,150,62,0.04), transparent);
+  pointer-events: none; z-index: 0;
+}
+
+/* ─── Pane transitions: smoother (complements existing) ─── */
+.pane {
+  transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1),
+              transform 0.4s cubic-bezier(0.16,1,0.3,1) !important;
+}
